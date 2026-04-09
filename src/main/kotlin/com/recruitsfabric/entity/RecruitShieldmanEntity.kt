@@ -1,0 +1,26 @@
+package com.recruitsfabric.entity
+
+import net.minecraft.world.entity.EntityType
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier
+import net.minecraft.world.entity.ai.attributes.Attributes
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal
+import net.minecraft.world.level.Level
+
+class RecruitShieldmanEntity(type: EntityType<out RecruitShieldmanEntity>, level: Level) : AbstractRecruitEntity(type, level) {
+
+    override fun registerGoals() {
+        super.registerGoals()
+        goalSelector.addGoal(2, MeleeAttackGoal(this, 1.0, true))
+    }
+
+    companion object {
+        fun createAttributes(): AttributeSupplier.Builder =
+            createMobAttributes()
+                .add(Attributes.MAX_HEALTH, 28.0)
+                .add(Attributes.MOVEMENT_SPEED, 0.27)
+                .add(Attributes.ATTACK_DAMAGE, 3.0)
+                .add(Attributes.FOLLOW_RANGE, 32.0)
+                .add(Attributes.ARMOR, 8.0)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 0.4)
+    }
+}

@@ -1,0 +1,24 @@
+{
+  "entity.recruitsfabric.recruit": "Recruit",
+  "entity.recruitsfabric.recruit_shieldman": "Shieldman",
+  "entity.recruitsfabric.bowman": "Bowman",
+  "entity.recruitsfabric.crossbowman": "Crossbowman",
+  "entity.recruitsfabric.horseman": "Horseman",
+  "entity.recruitsfabric.nomad": "Nomad",
+  "entity.recruitsfabric.villager_noble": "Noble Villager",
+
+  "block.recruitsfabric.recruit_table": "Recruit Table",
+  "block.recruitsfabric.bowman_table": "Bowman Table",
+  "block.recruitsfabric.shieldman_table": "Shieldman Table",
+  "block.recruitsfabric.crossbowman_table": "Crossbowman Table",
+  "block.recruitsfabric.horseman_table": "Horseman Table",
+  "block.recruitsfabric.nomad_table": "Nomad Table",
+
+  "item.recruitsfabric.recruit_spawn_egg": "Recruit Spawn Egg",
+  "item.recruitsfabric.recruit_shieldman_spawn_egg": "Shieldman Spawn Egg",
+  "item.recruitsfabric.bowman_spawn_egg": "Bowman Spawn Egg",
+  "item.recruitsfabric.crossbowman_spawn_egg": "Crossbowman Spawn Egg",
+  "item.recruitsfabric.horseman_spawn_egg": "Horseman Spawn Egg",
+  "item.recruitsfabric.nomad_spawn_egg": "Nomad Spawn Egg",
+  "item.recruitsfabric.villager_noble_spawn_egg": "Noble Villager Spawn Egg"
+}

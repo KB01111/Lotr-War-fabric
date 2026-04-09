@@ -1,5 +1,11 @@
 package com.recruitsfabric
 
+import com.recruitsfabric.init.ModBlocks
+import com.recruitsfabric.init.ModEntityTypes
+import com.recruitsfabric.init.ModItems
+import com.recruitsfabric.init.ModMenuTypes
+import com.recruitsfabric.init.ModSounds
+import com.recruitsfabric.network.ModPayloads
 import net.fabricmc.api.ModInitializer
 import org.slf4j.LoggerFactory
 
@@ -9,6 +15,12 @@ object RecruitsFabric : ModInitializer {
 
     override fun onInitialize() {
         logger.info("Recruits Fabric initializing...")
-        // Registration calls will be added here as each system is implemented
+        ModEntityTypes.register()
+        ModBlocks.register()
+        ModItems.register()
+        ModMenuTypes.register()
+        ModSounds.register()
+        ModPayloads.registerServer()
+        logger.info("Recruits Fabric ready.")
     }
 }
