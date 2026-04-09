@@ -1,0 +1,51 @@
+{
+	"schemaVersion": 1,
+	"id": "recruitsfabric",
+	"version": "${version}",
+	"name": "Recruits Fabric",
+	"description": "Commandable villager recruits with combat AI, formations, and group management. A Fabric reimagining of the Recruits mod.",
+	"authors": [
+		"KB01111"
+	],
+	"contact": {
+		"sources": "https://github.com/KB01111/Lotr-War-fabric",
+		"issues": "https://github.com/KB01111/Lotr-War-fabric/issues"
+	},
+	"license": "ARR",
+	"icon": "assets/recruitsfabric/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			{
+				"value": "com.recruitsfabric.RecruitsFabric",
+				"adapter": "kotlin"
+			}
+		],
+		"client": [
+			{
+				"value": "com.recruitsfabric.client.RecruitsFabricClient",
+				"adapter": "kotlin"
+			}
+		],
+		"fabric-datagen": [
+			{
+				"value": "com.recruitsfabric.client.RecruitsFabricDataGenerator",
+				"adapter": "kotlin"
+			}
+		]
+	},
+	"mixins": [
+		"recruits-fabric.mixins.json",
+		{
+			"config": "recruits-fabric.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.18.6",
+		"minecraft": "~26.1",
+		"java": ">=25",
+		"fabric-api": "*",
+		"fabric-language-kotlin": "*"
+	}
+}
