@@ -32,17 +32,32 @@ fabricApi {
 	configureDataGeneration {
 		client = true
 	}
+	configureTests {
+		createSourceSet = true
+		modId = "recruitsfabric-test"
+		enableGameTests = true
+		eula = true
+	}
 }
 
 dependencies {
 	// To change the versions see the gradle.properties file
 	minecraft("com.mojang:minecraft:${providers.gradleProperty("minecraft_version").get()}")
-	
+
 	implementation("net.fabricmc:fabric-loader:${providers.gradleProperty("loader_version").get()}")
 
 	// Fabric API. This is technically optional, but you probably want it anyway.
 	implementation("net.fabricmc.fabric-api:fabric-api:${providers.gradleProperty("fabric_api_version").get()}")
 	implementation("net.fabricmc:fabric-language-kotlin:${providers.gradleProperty("fabric_kotlin_version").get()}")
+
+	// Unit testing with fabric-loader-junit
+	testImplementation("net.fabricmc:fabric-loader-junit:${providers.gradleProperty("loader_version").get()}")
+	// Use JUnit 5 assertions directly — kotlin.test conflicts with Fabric Knot classloader
+	testImplementation("org.junit.jupiter:junit-jupiter-api:5.11.4")
+}
+
+tasks.named<Test>("test") {
+	useJUnitPlatform()
 }
 
 tasks.processResources {

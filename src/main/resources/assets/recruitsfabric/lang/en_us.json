@@ -20,5 +20,25 @@
   "item.recruitsfabric.crossbowman_spawn_egg": "Crossbowman Spawn Egg",
   "item.recruitsfabric.horseman_spawn_egg": "Horseman Spawn Egg",
   "item.recruitsfabric.nomad_spawn_egg": "Nomad Spawn Egg",
-  "item.recruitsfabric.villager_noble_spawn_egg": "Noble Villager Spawn Egg"
+  "item.recruitsfabric.villager_noble_spawn_egg": "Noble Villager Spawn Egg",
+
+  "screen.recruitsfabric.command": "Recruit Commands",
+  "screen.recruitsfabric.inventory": "Recruit Inventory",
+
+  "recruitsfabric.section.movement": "── Movement ──",
+  "recruitsfabric.section.combat": "── Combat Mode ──",
+
+  "recruitsfabric.command.follow": "Follow",
+  "recruitsfabric.command.hold": "Hold Position",
+  "recruitsfabric.command.wander": "Wander",
+  "recruitsfabric.command.clear_target": "Clear Target",
+  "recruitsfabric.command.disband": "Disband",
+
+  "recruitsfabric.aggro.passive": "Passive",
+  "recruitsfabric.aggro.neutral": "Neutral",
+  "recruitsfabric.aggro.aggressive": "Aggressive",
+  "recruitsfabric.aggro.raid": "Raid",
+
+  "key.recruitsfabric.command_screen": "Open Command Screen",
+  "key.categories.recruitsfabric": "Recruits Fabric"
 }

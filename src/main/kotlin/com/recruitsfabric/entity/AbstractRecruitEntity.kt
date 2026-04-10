@@ -113,11 +113,35 @@ abstract class AbstractRecruitEntity(
     }
 
     override fun mobInteract(player: Player, hand: InteractionHand): InteractionResult {
-        if (!level().isClientSide && hand == InteractionHand.MAIN_HAND && !isOwned()) {
+        if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS
+        if (level().isClientSide) return InteractionResult.SUCCESS
+
+        val serverPlayer = player as? net.minecraft.server.level.ServerPlayer
+            ?: return super.mobInteract(player, hand)
+
+        if (!isOwned()) {
+            // Claim ownership
             ownerUUID = player.uuid
             followState = FollowState.FOLLOW
+            player.sendSystemMessage(net.minecraft.network.chat.Component.literal("${name.string} is now following you!"))
+            return InteractionResult.SUCCESS
         }
-        return super.mobInteract(player, hand)
+
+        if (!isOwnedBy(player)) return InteractionResult.PASS  // belongs to someone else
+
+        if (player.isShiftKeyDown) {
+            // Shift+right-click → open command screen
+            com.recruitsfabric.network.ModPayloads.sendOpenCommandScreen(serverPlayer, this)
+        } else {
+            // Right-click → open inventory
+            serverPlayer.openMenu(object : net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider<Int> {
+                override fun getScreenOpeningData(p: net.minecraft.server.level.ServerPlayer): Int = this@AbstractRecruitEntity.id
+                override fun getDisplayName() = name
+                override fun createMenu(syncId: Int, inv: net.minecraft.world.entity.player.Inventory, p: Player) =
+                    com.recruitsfabric.inventory.RecruitInventoryMenu(syncId, inv, this@AbstractRecruitEntity.id, inventory)
+            })
+        }
+        return InteractionResult.SUCCESS
     }
 
     // ── Save/Load (MC 26.x uses ValueOutput/ValueInput) ──────────────────────

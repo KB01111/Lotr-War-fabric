@@ -13,13 +13,13 @@ import net.minecraft.world.entity.MobCategory
 
 object ModEntityTypes {
 
-    val RECRUIT: EntityType<RecruitEntity> = register("recruit", MobCategory.CREATURE, ::RecruitEntity)
-    val RECRUIT_SHIELDMAN: EntityType<RecruitShieldmanEntity> = register("recruit_shieldman", MobCategory.CREATURE, ::RecruitShieldmanEntity)
-    val BOWMAN: EntityType<BowmanEntity> = register("bowman", MobCategory.CREATURE, ::BowmanEntity)
-    val CROSSBOWMAN: EntityType<CrossBowmanEntity> = register("crossbowman", MobCategory.CREATURE, ::CrossBowmanEntity)
-    val HORSEMAN: EntityType<HorsemanEntity> = register("horseman", MobCategory.CREATURE, ::HorsemanEntity)
-    val NOMAD: EntityType<NomadEntity> = register("nomad", MobCategory.CREATURE, ::NomadEntity)
-    val VILLAGER_NOBLE: EntityType<VillagerNobleEntity> = register("villager_noble", MobCategory.MISC, ::VillagerNobleEntity)
+    @JvmField val RECRUIT: EntityType<RecruitEntity> = register("recruit", MobCategory.CREATURE, ::RecruitEntity)
+    @JvmField val RECRUIT_SHIELDMAN: EntityType<RecruitShieldmanEntity> = register("recruit_shieldman", MobCategory.CREATURE, ::RecruitShieldmanEntity)
+    @JvmField val BOWMAN: EntityType<BowmanEntity> = register("bowman", MobCategory.CREATURE, ::BowmanEntity)
+    @JvmField val CROSSBOWMAN: EntityType<CrossBowmanEntity> = register("crossbowman", MobCategory.CREATURE, ::CrossBowmanEntity)
+    @JvmField val HORSEMAN: EntityType<HorsemanEntity> = register("horseman", MobCategory.CREATURE, ::HorsemanEntity)
+    @JvmField val NOMAD: EntityType<NomadEntity> = register("nomad", MobCategory.CREATURE, ::NomadEntity)
+    @JvmField val VILLAGER_NOBLE: EntityType<VillagerNobleEntity> = register("villager_noble", MobCategory.MISC, ::VillagerNobleEntity)
 
     private fun <T : net.minecraft.world.entity.Entity> register(
         name: String,
