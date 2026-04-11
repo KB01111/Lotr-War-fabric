@@ -18,7 +18,11 @@ class BowmanEntity(type: EntityType<out BowmanEntity>, level: Level) :
 
     override fun registerGoals() {
         super.registerGoals()
-        goalSelector.addGoal(2, RangedAttackGoal(this, 1.0, 20, 40, 15.0f))
+        goalSelector.addGoal(2, object : RangedAttackGoal(this, 1.0, 20, 40, 15.0f) {
+            override fun canUse(): Boolean {
+                return super.canUse() && (mainHandItem.`is`(Items.BOW) || offhandItem.`is`(Items.BOW))
+            }
+        })
         goalSelector.addGoal(2, MeleeAttackGoal(this, 1.05, true))
     }
 
