@@ -18,7 +18,13 @@ class NomadEntity(type: EntityType<out NomadEntity>, level: Level) :
 
     override fun registerGoals() {
         super.registerGoals()
-        goalSelector.addGoal(2, RangedAttackGoal(this, 1.0, 20, 40, 15.0f))
+        goalSelector.addGoal(2, object : RangedAttackGoal(this, 1.0, 20, 40, 15.0f) {
+            private fun hasBow(): Boolean =
+                getMainHandItem().`is`(Items.BOW) || getOffhandItem().`is`(Items.BOW)
+
+            override fun canUse(): Boolean = hasBow() && super.canUse()
+            override fun canContinueToUse(): Boolean = hasBow() && super.canContinueToUse()
+        })
         goalSelector.addGoal(3, MeleeAttackGoal(this, 1.1, true))
     }
 
