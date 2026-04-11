@@ -50,7 +50,8 @@ object ModPayloads {
             }
             CommandAction.DISBAND       -> recruit.discard()
             CommandAction.CLEAR_TARGET  -> recruit.target = null
-            else -> { /* handled elsewhere */ }
+            CommandAction.SET_SHIELD    -> recruit.shieldMode = payload.value != 0
+            else -> { /* deferred: MOUNT, DISMOUNT, LISTEN, SET_GROUP, SET_RANGED */ }
         }
     }
 

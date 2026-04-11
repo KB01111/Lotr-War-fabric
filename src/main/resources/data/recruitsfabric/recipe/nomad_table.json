@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PBP",
+    "SES",
+    "PBP"
+  ],
+  "key": {
+    "P": "minecraft:oak_planks",
+    "E": "minecraft:emerald",
+    "B": "minecraft:bow",
+    "S": "minecraft:saddle"
+  },
+  "result": {
+    "id": "recruitsfabric:nomad_table",
+    "count": 1
+  }
+}

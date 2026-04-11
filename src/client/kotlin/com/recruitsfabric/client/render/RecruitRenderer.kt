@@ -1,6 +1,5 @@
 package com.recruitsfabric.client.render
 
-import com.recruitsfabric.RecruitsFabric.MOD_ID
 import com.recruitsfabric.client.model.ModEntityModelLayers
 import com.recruitsfabric.entity.AbstractRecruitEntity
 import net.minecraft.client.model.HumanoidModel
@@ -28,5 +27,5 @@ class RecruitRenderer(context: EntityRendererProvider.Context) :
     }
 
     override fun getTextureLocation(state: RecruitRenderState): Identifier =
-        Identifier.fromNamespaceAndPath(MOD_ID, "textures/entity/recruit/default.png")
+        Identifier.withDefaultNamespace("textures/entity/villager/villager.png")
 }
