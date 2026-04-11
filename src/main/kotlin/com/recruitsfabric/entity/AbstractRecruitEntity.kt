@@ -138,8 +138,8 @@ abstract class AbstractRecruitEntity(
         goalSelector.addGoal(6, WaterAvoidingRandomStrollGoal(this, 0.8))
         goalSelector.addGoal(7, LookAtPlayerGoal(this, Player::class.java, 8.0f))
         goalSelector.addGoal(8, RandomLookAroundGoal(this))
-        targetSelector.addGoal(1, AggroTargetMonsterGoal(this))
-        targetSelector.addGoal(2, AggroTargetPlayerGoal(this))
+        targetSelector.addGoal(1, AggroTargetPlayerGoal(this))
+        targetSelector.addGoal(2, AggroTargetMonsterGoal(this))
         targetSelector.addGoal(3, HurtByTargetGoal(this))
     }
 
