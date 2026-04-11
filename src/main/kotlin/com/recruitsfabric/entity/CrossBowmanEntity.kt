@@ -22,7 +22,7 @@ class CrossBowmanEntity(type: EntityType<out CrossBowmanEntity>, level: Level) :
     override fun registerGoals() {
         super.registerGoals()
         goalSelector.addGoal(2, RangedAttackGoal(this, 1.0, 40, 80, 15.0f))
-        goalSelector.addGoal(2, MeleeAttackGoal(this, 1.05, true))
+        goalSelector.addGoal(3, MeleeAttackGoal(this, 1.05, true))
     }
 
     // CrossbowAttackMob interface
