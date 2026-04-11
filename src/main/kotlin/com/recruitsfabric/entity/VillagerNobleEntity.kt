@@ -58,7 +58,12 @@ class VillagerNobleEntity(type: EntityType<out VillagerNobleEntity>, level: Leve
         val offsetX = (random.nextDouble() - 0.5) * 2.0
         val offsetZ = (random.nextDouble() - 0.5) * 2.0
         recruit.setPos(x + offsetX, y, z + offsetZ)
-        recruit.ownerUUID = player.uuid
+        recruit.finalizeSpawn(
+            serverLevel,
+            serverLevel.getCurrentDifficultyAt(recruit.blockPosition()),
+            EntitySpawnReason.MOB_SUMMONED,
+            null
+        )
         recruit.followState = FollowState.FOLLOW
         if (!serverLevel.addFreshEntity(recruit)) return InteractionResult.FAIL
 
