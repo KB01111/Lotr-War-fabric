@@ -40,5 +40,7 @@
   "recruitsfabric.aggro.raid": "Raid",
 
   "key.recruitsfabric.command_screen": "Open Command Screen",
-  "key.categories.recruitsfabric": "Recruits Fabric"
+  "key.categories.recruitsfabric": "Recruits Fabric",
+
+  "itemGroup.recruitsfabric.recruits": "Recruits Fabric"
 }

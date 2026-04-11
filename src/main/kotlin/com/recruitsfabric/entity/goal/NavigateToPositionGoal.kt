@@ -1,0 +1,36 @@
+package com.recruitsfabric.entity.goal
+
+import com.recruitsfabric.entity.AbstractRecruitEntity
+import com.recruitsfabric.entity.FollowState
+import net.minecraft.world.entity.ai.goal.Goal
+import java.util.EnumSet
+
+class NavigateToPositionGoal(
+    private val recruit: AbstractRecruitEntity,
+    private val speedModifier: Double = 1.1
+) : Goal() {
+
+    init {
+        setFlags(EnumSet.of(Flag.MOVE))
+    }
+
+    override fun canUse(): Boolean =
+        recruit.followState == FollowState.BACK_TO_POS && recruit.hasHoldPos
+
+    override fun canContinueToUse(): Boolean =
+        recruit.followState == FollowState.BACK_TO_POS && recruit.hasHoldPos
+
+    override fun start() {
+        val vec = recruit.holdVec ?: return
+        recruit.navigation.moveTo(vec.x, vec.y, vec.z, speedModifier)
+    }
+
+    override fun tick() {
+        val vec = recruit.holdVec ?: return
+        if (recruit.distanceToSqr(vec.x, vec.y, vec.z) <= 2.25) {
+            recruit.navigation.stop()
+            // Switch to hold — canContinueToUse() returns false next tick, goal drops cleanly
+            recruit.followState = FollowState.HOLD_POSITION
+        }
+    }
+}

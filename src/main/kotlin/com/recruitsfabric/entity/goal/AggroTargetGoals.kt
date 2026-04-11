@@ -1,0 +1,46 @@
+package com.recruitsfabric.entity.goal
+
+import com.recruitsfabric.entity.AbstractRecruitEntity
+import com.recruitsfabric.entity.AggroState
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal
+import net.minecraft.world.entity.monster.Monster
+import net.minecraft.world.entity.player.Player
+
+/**
+ * Targets monsters when the recruit is in AGGRESSIVE or RAID mode.
+ */
+class AggroTargetMonsterGoal(private val recruit: AbstractRecruitEntity) :
+    NearestAttackableTargetGoal<Monster>(recruit, Monster::class.java, true, false) {
+
+    override fun canUse(): Boolean {
+        val state = recruit.aggroState
+        if (state != AggroState.AGGRESSIVE && state != AggroState.RAID) return false
+        return super.canUse()
+    }
+
+    override fun canContinueToUse(): Boolean {
+        val state = recruit.aggroState
+        if (state != AggroState.AGGRESSIVE && state != AggroState.RAID) return false
+        return super.canContinueToUse()
+    }
+}
+
+/**
+ * Targets players when the recruit is in RAID mode.
+ * The recruit's own owner is excluded because isOwnedBy check happens
+ * via the standard team/alliance system; owner won't be hit by accident
+ * as long as they don't attack the recruit.
+ */
+class AggroTargetPlayerGoal(private val recruit: AbstractRecruitEntity) :
+    NearestAttackableTargetGoal<Player>(recruit, Player::class.java, true, false) {
+
+    override fun canUse(): Boolean {
+        if (recruit.aggroState != AggroState.RAID) return false
+        return super.canUse()
+    }
+
+    override fun canContinueToUse(): Boolean {
+        if (recruit.aggroState != AggroState.RAID) return false
+        return super.canContinueToUse()
+    }
+}

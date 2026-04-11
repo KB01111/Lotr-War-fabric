@@ -8,6 +8,7 @@ import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier
 import net.minecraft.world.entity.ai.attributes.Attributes
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal
+import net.minecraft.world.entity.ai.goal.RangedAttackGoal
 import net.minecraft.world.entity.monster.CrossbowAttackMob
 import net.minecraft.world.entity.projectile.ProjectileUtil
 import net.minecraft.world.item.ItemStack
@@ -20,6 +21,7 @@ class CrossBowmanEntity(type: EntityType<out CrossBowmanEntity>, level: Level) :
 
     override fun registerGoals() {
         super.registerGoals()
+        goalSelector.addGoal(2, RangedAttackGoal(this, 1.0, 40, 80, 15.0f))
         goalSelector.addGoal(2, MeleeAttackGoal(this, 1.05, true))
     }
 

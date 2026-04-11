@@ -1,5 +1,12 @@
 package com.recruitsfabric.entity
 
+import com.recruitsfabric.entity.goal.AggroTargetMonsterGoal
+import com.recruitsfabric.entity.goal.AggroTargetPlayerGoal
+import com.recruitsfabric.entity.goal.EatFoodGoal
+import com.recruitsfabric.entity.goal.FollowOwnerGoal
+import com.recruitsfabric.entity.goal.HoldPositionGoal
+import com.recruitsfabric.entity.goal.NavigateToPositionGoal
+import com.recruitsfabric.init.ModSounds
 import net.minecraft.core.UUIDUtil
 import net.minecraft.network.syncher.EntityDataAccessor
 import net.minecraft.network.syncher.EntityDataSerializers
@@ -7,6 +14,7 @@ import net.minecraft.network.syncher.SynchedEntityData
 import net.minecraft.world.DifficultyInstance
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
+import net.minecraft.world.damagesource.DamageSource
 import net.minecraft.world.entity.EntitySpawnReason
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.EquipmentSlot
@@ -24,6 +32,7 @@ import net.minecraft.world.level.Level
 import net.minecraft.world.level.storage.ValueInput
 import net.minecraft.world.level.storage.ValueOutput
 import net.minecraft.world.phys.Vec3
+import net.minecraft.sounds.SoundEvent
 import java.util.UUID
 
 abstract class AbstractRecruitEntity(
@@ -57,6 +66,10 @@ abstract class AbstractRecruitEntity(
     var hunger: Int
         get() = entityData.get(DATA_HUNGER)
         set(v) { entityData.set(DATA_HUNGER, v.coerceIn(0, MAX_HUNGER)) }
+
+    var shieldMode: Boolean
+        get() = entityData.get(DATA_SHIELD_MODE)
+        set(v) { entityData.set(DATA_SHIELD_MODE, v) }
 
     /** Y = Int.MIN_VALUE signals "unset". */
     var holdPosX: Int
@@ -93,12 +106,24 @@ abstract class AbstractRecruitEntity(
         setItemSlot(EquipmentSlot.MAINHAND, inventory.getItem(RecruitInventory.SLOT_MAINHAND))
     }
 
+    // ── Sound overrides ───────────────────────────────────────────────────────
+    override fun getHurtSound(damageSource: DamageSource): SoundEvent = ModSounds.RECRUIT_HURT
+    override fun getDeathSound(): SoundEvent = ModSounds.RECRUIT_DEATH
+    override fun getAmbientSound(): SoundEvent = ModSounds.RECRUIT_AMBIENT
+
     // ── Lifecycle ─────────────────────────────────────────────────────────────
     override fun registerGoals() {
         goalSelector.addGoal(0, FloatGoal(this))
+        goalSelector.addGoal(1, EatFoodGoal(this))
+        // Priority 2: reserved for subclass attack goals
+        goalSelector.addGoal(3, NavigateToPositionGoal(this))
+        goalSelector.addGoal(4, FollowOwnerGoal(this))
+        goalSelector.addGoal(5, HoldPositionGoal(this))
         goalSelector.addGoal(6, WaterAvoidingRandomStrollGoal(this, 0.8))
         goalSelector.addGoal(7, LookAtPlayerGoal(this, Player::class.java, 8.0f))
         goalSelector.addGoal(8, RandomLookAroundGoal(this))
+        targetSelector.addGoal(1, AggroTargetMonsterGoal(this))
+        targetSelector.addGoal(2, AggroTargetPlayerGoal(this))
         targetSelector.addGoal(3, HurtByTargetGoal(this))
     }
 
@@ -152,6 +177,7 @@ abstract class AbstractRecruitEntity(
         output.putInt("FollowState", followState.id)
         output.putInt("Variant", variant)
         output.putInt("Hunger", hunger)
+        output.putInt("ShieldMode", if (shieldMode) 1 else 0)
         if (hasHoldPos) {
             output.putInt("HoldX", holdPosX)
             output.putInt("HoldY", holdPosY)
@@ -167,6 +193,7 @@ abstract class AbstractRecruitEntity(
         followState = FollowState.fromId(input.getIntOr("FollowState", FollowState.FOLLOW.id))
         variant = input.getIntOr("Variant", 0)
         hunger = input.getIntOr("Hunger", MAX_HUNGER)
+        shieldMode = input.getIntOr("ShieldMode", 0) != 0
         val holdY = input.getIntOr("HoldY", Int.MIN_VALUE)
         if (holdY != Int.MIN_VALUE) {
             holdPosX = input.getIntOr("HoldX", 0)
@@ -184,6 +211,7 @@ abstract class AbstractRecruitEntity(
         builder.define(DATA_OWNER_UUID, "")         // empty = no owner
         builder.define(DATA_VARIANT, 0)
         builder.define(DATA_HUNGER, MAX_HUNGER)
+        builder.define(DATA_SHIELD_MODE, false)
         builder.define(DATA_HOLD_X, 0)
         builder.define(DATA_HOLD_Y, Int.MIN_VALUE)  // sentinel = unset
         builder.define(DATA_HOLD_Z, 0)
@@ -202,6 +230,8 @@ abstract class AbstractRecruitEntity(
             SynchedEntityData.defineId(AbstractRecruitEntity::class.java, EntityDataSerializers.INT)
         val DATA_HUNGER: EntityDataAccessor<Int> =
             SynchedEntityData.defineId(AbstractRecruitEntity::class.java, EntityDataSerializers.INT)
+        val DATA_SHIELD_MODE: EntityDataAccessor<Boolean> =
+            SynchedEntityData.defineId(AbstractRecruitEntity::class.java, EntityDataSerializers.BOOLEAN)
         val DATA_HOLD_X: EntityDataAccessor<Int> =
             SynchedEntityData.defineId(AbstractRecruitEntity::class.java, EntityDataSerializers.INT)
         val DATA_HOLD_Y: EntityDataAccessor<Int> =

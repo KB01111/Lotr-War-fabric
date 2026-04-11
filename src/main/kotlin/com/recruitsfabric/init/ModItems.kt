@@ -1,16 +1,19 @@
 package com.recruitsfabric.init
 
 import com.recruitsfabric.RecruitsFabric.MOD_ID
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab
 import net.minecraft.core.Registry
 import net.minecraft.core.component.DataComponents
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
 import net.minecraft.resources.ResourceKey
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.Item
+import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.SpawnEggItem
 import net.minecraft.world.item.component.TypedEntityData
 import net.minecraft.world.level.block.Block
@@ -57,5 +60,33 @@ object ModItems {
         BuiltInRegistries.ITEM, Identifier.fromNamespaceAndPath(MOD_ID, name), item
     )
 
-    fun register() { /* items registered via field initialisation */ }
+    fun register() {
+        val tabKey = ResourceKey.create(
+            Registries.CREATIVE_MODE_TAB,
+            Identifier.fromNamespaceAndPath(MOD_ID, "recruits")
+        )
+        // FabricCreativeModeTab.builder() handles row/column placement automatically
+        Registry.register(
+            BuiltInRegistries.CREATIVE_MODE_TAB, tabKey,
+            FabricCreativeModeTab.builder()
+                .title(Component.translatable("itemGroup.recruitsfabric.recruits"))
+                .icon { ItemStack(RECRUIT_SPAWN_EGG) }
+                .displayItems { _, output ->
+                    output.accept(RECRUIT_SPAWN_EGG)
+                    output.accept(RECRUIT_SHIELDMAN_SPAWN_EGG)
+                    output.accept(BOWMAN_SPAWN_EGG)
+                    output.accept(CROSSBOWMAN_SPAWN_EGG)
+                    output.accept(HORSEMAN_SPAWN_EGG)
+                    output.accept(NOMAD_SPAWN_EGG)
+                    output.accept(VILLAGER_NOBLE_SPAWN_EGG)
+                    output.accept(RECRUIT_TABLE)
+                    output.accept(BOWMAN_TABLE)
+                    output.accept(SHIELDMAN_TABLE)
+                    output.accept(CROSSBOWMAN_TABLE)
+                    output.accept(HORSEMAN_TABLE)
+                    output.accept(NOMAD_TABLE)
+                }
+                .build()
+        )
+    }
 }
