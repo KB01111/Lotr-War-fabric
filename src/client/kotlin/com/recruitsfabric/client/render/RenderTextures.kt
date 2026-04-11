@@ -16,4 +16,3 @@ object RenderTextures {
             else -> FALLBACK_VILLAGER_TEXTURE
         }
 }
-}
