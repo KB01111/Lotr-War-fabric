@@ -29,7 +29,7 @@ class HoldPositionGoal(
     override fun tick() {
         val vec = recruit.holdVec ?: return
         val distSq = recruit.distanceToSqr(vec.x, vec.y, vec.z)
-        if (distSq <= 1.0) {
+        if (RecruitBehaviorRules.hasReachedHoldPosition(distSq)) {
             recruit.navigation.stop()
         } else if (distSq > 4.0 && !recruit.navigation.isInProgress) {
             recruit.navigation.moveTo(vec.x, vec.y, vec.z, 1.0)
