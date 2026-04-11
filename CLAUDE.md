@@ -46,7 +46,7 @@ Run a single test class:
 
 ### Source Sets
 
-Loom's `splitEnvironmentSourceSets()` creates three source sets:
+Loom's `splitEnvironmentSourceSets()` creates four source sets:
 
 | Source set | Path | Purpose |
 |---|---|---|
