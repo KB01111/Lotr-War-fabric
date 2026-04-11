@@ -43,7 +43,6 @@ object ModItems {
     )
     @JvmField var RECRUITS_TAB: CreativeModeTab? = null
 
-    @Suppress("UNCHECKED_CAST")
     private fun spawnEgg(name: String, entityType: EntityType<*>): Item = reg(name,
         SpawnEggItem(
             itemProps(name).component(
