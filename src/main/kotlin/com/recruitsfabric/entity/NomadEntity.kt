@@ -19,7 +19,7 @@ class NomadEntity(type: EntityType<out NomadEntity>, level: Level) :
     override fun registerGoals() {
         super.registerGoals()
         goalSelector.addGoal(2, RangedAttackGoal(this, 1.0, 20, 40, 15.0f))
-        goalSelector.addGoal(2, MeleeAttackGoal(this, 1.1, true))
+        goalSelector.addGoal(3, MeleeAttackGoal(this, 1.1, true))
     }
 
     override fun performRangedAttack(target: LivingEntity, distanceFactor: Float) {
