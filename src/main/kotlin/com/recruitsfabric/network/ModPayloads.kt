@@ -30,7 +30,7 @@ object ModPayloads {
         if (payload.entityId == -1) {
             // Group command: apply to all owned recruits in range
             level.getEntitiesOfClass(AbstractRecruitEntity::class.java, player.boundingBox.inflate(200.0)) {
-                it.isOwnedBy(player) && it.listen
+                it.isOwnedBy(player) && (it.listen || (payload.action == CommandAction.LISTEN && payload.value != 0))
             }.forEach { applyCommand(it, payload) }
         } else {
             entity?.let { if (it.isOwnedBy(player)) applyCommand(it, payload) }
