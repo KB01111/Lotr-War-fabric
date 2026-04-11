@@ -23,7 +23,7 @@ class EatFoodGoal(
     override fun canUse(): Boolean {
         if (recruit.level().isClientSide) return false
         if (eatCooldown > 0) { eatCooldown--; return false }
-        if (!RecruitBehaviorRules.shouldEat(recruit.hunger)) return false
+        if (!RecruitBehaviorRules.shouldEat(recruit.hunger) || recruit.target != null) return false
         foodSlot = findFoodSlot()
         return foodSlot >= 0
     }
