@@ -30,6 +30,9 @@ class NavigateToPositionGoal(
         recruit.navigation.moveTo(vec.x, vec.y, vec.z, speedModifier)
     }
 
+    override fun stop() {
+        recruit.navigation.stop()
+    }
     override fun tick() {
         val vec = recruit.holdVec ?: return
         val distanceToGoalSqr = recruit.distanceToSqr(vec.x, vec.y, vec.z)
