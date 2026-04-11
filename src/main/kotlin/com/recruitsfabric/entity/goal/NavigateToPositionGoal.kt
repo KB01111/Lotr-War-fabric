@@ -17,8 +17,12 @@ class NavigateToPositionGoal(
     override fun canUse(): Boolean =
         recruit.followState == FollowState.BACK_TO_POS && recruit.hasHoldPos
 
-    override fun canContinueToUse(): Boolean =
-        recruit.followState == FollowState.BACK_TO_POS && recruit.hasHoldPos
+    override fun canContinueToUse(): Boolean {
+        val vec = recruit.holdVec ?: return false
+        return recruit.followState == FollowState.BACK_TO_POS &&
+            recruit.hasHoldPos &&
+            (recruit.navigation.isInProgress || recruit.distanceToSqr(vec.x, vec.y, vec.z) <= 2.25)
+    }
 
     override fun start() {
         val vec = recruit.holdVec ?: return
