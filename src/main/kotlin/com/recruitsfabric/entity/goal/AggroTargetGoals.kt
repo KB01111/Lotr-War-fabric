@@ -36,11 +36,15 @@ class AggroTargetPlayerGoal(private val recruit: AbstractRecruitEntity) :
 
     override fun canUse(): Boolean {
         if (recruit.aggroState != AggroState.RAID) return false
-        return super.canUse()
+        if (!super.canUse()) return false
+        val owner = recruit.getOwnerEntity() ?: return true
+        return target?.uuid != owner.uuid
     }
 
     override fun canContinueToUse(): Boolean {
         if (recruit.aggroState != AggroState.RAID) return false
+        val owner = recruit.getOwnerEntity()
+        if (owner != null && target?.uuid == owner.uuid) return false
         return super.canContinueToUse()
     }
 }
