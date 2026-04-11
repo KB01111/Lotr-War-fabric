@@ -34,7 +34,7 @@ class HoldPositionGoal(
         val distSq = recruit.distanceToSqr(vec.x, vec.y, vec.z)
         if (distSq <= 1.0) {
             recruit.navigation.stop()
-        } else if (distSq > 4.0 && !recruit.navigation.isInProgress) {
+        } else if (distSq > 4.0) {
             recruit.navigation.moveTo(vec.x, vec.y, vec.z, 1.0)
         }
     }
