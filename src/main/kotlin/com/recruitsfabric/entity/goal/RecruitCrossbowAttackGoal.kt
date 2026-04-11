@@ -102,7 +102,7 @@ class RecruitCrossbowAttackGoal(
 
     private fun isValidTarget(): Boolean {
         val target = recruit.target ?: return false
-        return target.isAlive && RecruitBehaviorRules.shouldUseRangedAttack(
+        return target.isAlive && recruit.distanceToSqr(target) > 9.0 && RecruitBehaviorRules.shouldUseRangedAttack(
             recruit.rangedMode,
             recruit.isHolding(Items.CROSSBOW)
         )
