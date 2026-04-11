@@ -26,6 +26,9 @@ class HoldPositionGoal(
         }
     }
 
+    override fun stop() {
+        recruit.navigation.stop()
+    }
     override fun tick() {
         val vec = recruit.holdVec ?: return
         val distSq = recruit.distanceToSqr(vec.x, vec.y, vec.z)
