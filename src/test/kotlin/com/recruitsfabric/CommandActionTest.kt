@@ -23,10 +23,16 @@ class CommandActionTest {
         val actions = CommandAction.entries.map { it.name }.toSet()
         assertTrue(actions.contains("SET_AGGRO"), "Missing SET_AGGRO")
         assertTrue(actions.contains("SET_FOLLOW"), "Missing SET_FOLLOW")
+        assertTrue(actions.contains("SET_SHIELD"), "Missing SET_SHIELD")
         assertTrue(actions.contains("SET_HOLD_POS"), "Missing SET_HOLD_POS")
         assertTrue(actions.contains("SET_MOVE_POS"), "Missing SET_MOVE_POS")
+        assertTrue(actions.contains("MOUNT"), "Missing MOUNT")
+        assertTrue(actions.contains("DISMOUNT"), "Missing DISMOUNT")
         assertTrue(actions.contains("DISBAND"), "Missing DISBAND")
+        assertTrue(actions.contains("LISTEN"), "Missing LISTEN")
+        assertTrue(actions.contains("SET_GROUP"), "Missing SET_GROUP")
         assertTrue(actions.contains("CLEAR_TARGET"), "Missing CLEAR_TARGET")
+        assertTrue(actions.contains("SET_RANGED"), "Missing SET_RANGED")
     }
 
     @Test

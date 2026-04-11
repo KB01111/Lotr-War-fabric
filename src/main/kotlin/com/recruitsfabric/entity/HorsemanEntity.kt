@@ -13,6 +13,8 @@ class HorsemanEntity(type: EntityType<out HorsemanEntity>, level: Level) : Abstr
         goalSelector.addGoal(2, MeleeAttackGoal(this, 1.1, true))
     }
 
+    override fun supportsMountCommands(): Boolean = true
+
     companion object {
         fun createAttributes(): AttributeSupplier.Builder =
             createMobAttributes()

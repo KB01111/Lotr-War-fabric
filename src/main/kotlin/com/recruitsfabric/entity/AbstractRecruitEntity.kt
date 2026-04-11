@@ -71,6 +71,18 @@ abstract class AbstractRecruitEntity(
         get() = entityData.get(DATA_SHIELD_MODE)
         set(v) { entityData.set(DATA_SHIELD_MODE, v) }
 
+    var listen: Boolean
+        get() = entityData.get(DATA_LISTEN)
+        set(v) { entityData.set(DATA_LISTEN, v) }
+
+    var groupId: Int
+        get() = entityData.get(DATA_GROUP_ID)
+        set(v) { entityData.set(DATA_GROUP_ID, v) }
+
+    var rangedMode: Boolean
+        get() = entityData.get(DATA_RANGED_MODE)
+        set(v) { entityData.set(DATA_RANGED_MODE, v) }
+
     /** Y = Int.MIN_VALUE signals "unset". */
     var holdPosX: Int
         get() = entityData.get(DATA_HOLD_X)
@@ -95,6 +107,10 @@ abstract class AbstractRecruitEntity(
     }
 
     fun isOwnedBy(player: Player): Boolean = player.uuid == ownerUUID
+
+    open fun supportsMountCommands(): Boolean = false
+
+    open fun supportsRangedCommands(): Boolean = false
 
     // ── Inventory ─────────────────────────────────────────────────────────────
     fun onInventoryChanged() {
@@ -178,6 +194,9 @@ abstract class AbstractRecruitEntity(
         output.putInt("Variant", variant)
         output.putInt("Hunger", hunger)
         output.putInt("ShieldMode", if (shieldMode) 1 else 0)
+        output.putInt("Listen", if (listen) 1 else 0)
+        output.putInt("GroupId", groupId)
+        output.putInt("RangedMode", if (rangedMode) 1 else 0)
         if (hasHoldPos) {
             output.putInt("HoldX", holdPosX)
             output.putInt("HoldY", holdPosY)
@@ -194,6 +213,9 @@ abstract class AbstractRecruitEntity(
         variant = input.getIntOr("Variant", 0)
         hunger = input.getIntOr("Hunger", MAX_HUNGER)
         shieldMode = input.getIntOr("ShieldMode", 0) != 0
+        listen = input.getIntOr("Listen", 1) != 0
+        groupId = input.getIntOr("GroupId", 0)
+        rangedMode = input.getIntOr("RangedMode", if (supportsRangedCommands()) 1 else 0) != 0
         val holdY = input.getIntOr("HoldY", Int.MIN_VALUE)
         if (holdY != Int.MIN_VALUE) {
             holdPosX = input.getIntOr("HoldX", 0)
@@ -212,6 +234,9 @@ abstract class AbstractRecruitEntity(
         builder.define(DATA_VARIANT, 0)
         builder.define(DATA_HUNGER, MAX_HUNGER)
         builder.define(DATA_SHIELD_MODE, false)
+        builder.define(DATA_LISTEN, true)
+        builder.define(DATA_GROUP_ID, 0)
+        builder.define(DATA_RANGED_MODE, false)
         builder.define(DATA_HOLD_X, 0)
         builder.define(DATA_HOLD_Y, Int.MIN_VALUE)  // sentinel = unset
         builder.define(DATA_HOLD_Z, 0)
@@ -231,6 +256,12 @@ abstract class AbstractRecruitEntity(
         val DATA_HUNGER: EntityDataAccessor<Int> =
             SynchedEntityData.defineId(AbstractRecruitEntity::class.java, EntityDataSerializers.INT)
         val DATA_SHIELD_MODE: EntityDataAccessor<Boolean> =
+            SynchedEntityData.defineId(AbstractRecruitEntity::class.java, EntityDataSerializers.BOOLEAN)
+        val DATA_LISTEN: EntityDataAccessor<Boolean> =
+            SynchedEntityData.defineId(AbstractRecruitEntity::class.java, EntityDataSerializers.BOOLEAN)
+        val DATA_GROUP_ID: EntityDataAccessor<Int> =
+            SynchedEntityData.defineId(AbstractRecruitEntity::class.java, EntityDataSerializers.INT)
+        val DATA_RANGED_MODE: EntityDataAccessor<Boolean> =
             SynchedEntityData.defineId(AbstractRecruitEntity::class.java, EntityDataSerializers.BOOLEAN)
         val DATA_HOLD_X: EntityDataAccessor<Int> =
             SynchedEntityData.defineId(AbstractRecruitEntity::class.java, EntityDataSerializers.INT)

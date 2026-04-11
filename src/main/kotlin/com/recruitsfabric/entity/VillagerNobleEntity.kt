@@ -35,7 +35,7 @@ class VillagerNobleEntity(type: EntityType<out VillagerNobleEntity>, level: Leve
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS
         if (level().isClientSide) return InteractionResult.SUCCESS
 
-        val serverPlayer = player as? ServerPlayer ?: return InteractionResult.PASS
+        player as? ServerPlayer ?: return InteractionResult.PASS
 
         // Count emeralds in the player's full inventory
         val emeraldCount = (0 until player.inventory.containerSize).sumOf { slot ->
@@ -50,18 +50,6 @@ class VillagerNobleEntity(type: EntityType<out VillagerNobleEntity>, level: Leve
             return InteractionResult.FAIL
         }
 
-        // Deduct emeralds
-        var remaining = HIRE_COST
-        for (slot in 0 until player.inventory.containerSize) {
-            if (remaining <= 0) break
-            val stack = player.inventory.getItem(slot)
-            if (stack.item === Items.EMERALD) {
-                val toRemove = minOf(remaining, stack.count)
-                stack.shrink(toRemove)
-                remaining -= toRemove
-            }
-        }
-
         // Spawn a Recruit near the noble
         val serverLevel = level() as ServerLevel
         val recruit = ModEntityTypes.RECRUIT.create(serverLevel, EntitySpawnReason.MOB_SUMMONED)
@@ -72,7 +60,19 @@ class VillagerNobleEntity(type: EntityType<out VillagerNobleEntity>, level: Leve
         recruit.setPos(x + offsetX, y, z + offsetZ)
         recruit.ownerUUID = player.uuid
         recruit.followState = FollowState.FOLLOW
-        serverLevel.addFreshEntity(recruit)
+        if (!serverLevel.addFreshEntity(recruit)) return InteractionResult.FAIL
+
+        // Deduct emeralds only after the recruit was created and added successfully.
+        var remaining = HIRE_COST
+        for (slot in 0 until player.inventory.containerSize) {
+            if (remaining <= 0) break
+            val stack = player.inventory.getItem(slot)
+            if (stack.item === Items.EMERALD) {
+                val toRemove = minOf(remaining, stack.count)
+                stack.shrink(toRemove)
+                remaining -= toRemove
+            }
+        }
 
         player.sendSystemMessage(Component.literal("You have hired a Recruit!"))
         return InteractionResult.SUCCESS

@@ -12,6 +12,7 @@ import net.minecraft.resources.Identifier
 import net.minecraft.resources.ResourceKey
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.item.BlockItem
+import net.minecraft.world.item.CreativeModeTab
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.SpawnEggItem
@@ -36,13 +37,18 @@ object ModItems {
     @JvmField val HORSEMAN_SPAWN_EGG = spawnEgg("horseman_spawn_egg", ModEntityTypes.HORSEMAN)
     @JvmField val NOMAD_SPAWN_EGG = spawnEgg("nomad_spawn_egg", ModEntityTypes.NOMAD)
     @JvmField val VILLAGER_NOBLE_SPAWN_EGG = spawnEgg("villager_noble_spawn_egg", ModEntityTypes.VILLAGER_NOBLE)
+    @JvmField val RECRUITS_TAB_KEY: ResourceKey<CreativeModeTab> = ResourceKey.create(
+        Registries.CREATIVE_MODE_TAB,
+        Identifier.fromNamespaceAndPath(MOD_ID, "recruits")
+    )
+    @JvmField var RECRUITS_TAB: CreativeModeTab? = null
 
     @Suppress("UNCHECKED_CAST")
     private fun spawnEgg(name: String, entityType: EntityType<*>): Item = reg(name,
         SpawnEggItem(
             itemProps(name).component(
                 DataComponents.ENTITY_DATA,
-                TypedEntityData.of(entityType, CompoundTag()) as TypedEntityData<EntityType<*>>
+                TypedEntityData.of(entityType, CompoundTag())
             )
         )
     )
@@ -61,13 +67,9 @@ object ModItems {
     )
 
     fun register() {
-        val tabKey = ResourceKey.create(
-            Registries.CREATIVE_MODE_TAB,
-            Identifier.fromNamespaceAndPath(MOD_ID, "recruits")
-        )
         // FabricCreativeModeTab.builder() handles row/column placement automatically
-        Registry.register(
-            BuiltInRegistries.CREATIVE_MODE_TAB, tabKey,
+        RECRUITS_TAB = Registry.register(
+            BuiltInRegistries.CREATIVE_MODE_TAB, RECRUITS_TAB_KEY,
             FabricCreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.recruitsfabric.recruits"))
                 .icon { ItemStack(RECRUIT_SPAWN_EGG) }

@@ -1,5 +1,5 @@
 {
-  "recruit.hurt":    { "sounds": [{"name": "entity.villager.hurt",    "type": "minecraft"}] },
-  "recruit.death":   { "sounds": [{"name": "entity.villager.death",   "type": "minecraft"}] },
-  "recruit.ambient": { "sounds": [{"name": "entity.villager.ambient", "type": "minecraft"}] }
+  "recruit.hurt":    { "sounds": [{"name": "minecraft:entity.villager.hurt",    "type": "event"}] },
+  "recruit.death":   { "sounds": [{"name": "minecraft:entity.villager.death",   "type": "event"}] },
+  "recruit.ambient": { "sounds": [{"name": "minecraft:entity.villager.ambient", "type": "event"}] }
 }

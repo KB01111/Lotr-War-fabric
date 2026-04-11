@@ -2,6 +2,8 @@ package com.recruitsfabric.entity.goal
 
 import com.recruitsfabric.entity.AbstractRecruitEntity
 import com.recruitsfabric.entity.AggroState
+import com.recruitsfabric.entity.RecruitBehaviorRules
+import net.minecraft.world.entity.ai.targeting.TargetingConditions
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal
 import net.minecraft.world.entity.monster.Monster
 import net.minecraft.world.entity.player.Player
@@ -27,12 +29,18 @@ class AggroTargetMonsterGoal(private val recruit: AbstractRecruitEntity) :
 
 /**
  * Targets players when the recruit is in RAID mode.
- * The recruit's own owner is excluded because isOwnedBy check happens
- * via the standard team/alliance system; owner won't be hit by accident
- * as long as they don't attack the recruit.
  */
 class AggroTargetPlayerGoal(private val recruit: AbstractRecruitEntity) :
-    NearestAttackableTargetGoal<Player>(recruit, Player::class.java, true, false) {
+    NearestAttackableTargetGoal<Player>(
+        recruit,
+        Player::class.java,
+        10,
+        true,
+        false,
+        TargetingConditions.Selector { candidate, _ ->
+            candidate is Player && RecruitBehaviorRules.canRaidTargetPlayer(recruit.ownerUUID, candidate.uuid)
+        }
+    ) {
 
     override fun canUse(): Boolean {
         if (recruit.aggroState != AggroState.RAID) return false

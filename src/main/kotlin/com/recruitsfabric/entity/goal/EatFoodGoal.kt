@@ -1,6 +1,7 @@
 package com.recruitsfabric.entity.goal
 
 import com.recruitsfabric.entity.AbstractRecruitEntity
+import com.recruitsfabric.entity.RecruitBehaviorRules
 import com.recruitsfabric.entity.RecruitInventory
 import net.minecraft.core.component.DataComponents
 import net.minecraft.world.entity.ai.goal.Goal
@@ -22,7 +23,7 @@ class EatFoodGoal(
     override fun canUse(): Boolean {
         if (recruit.level().isClientSide) return false
         if (eatCooldown > 0) { eatCooldown--; return false }
-        if (recruit.hunger >= 100) return false
+        if (!RecruitBehaviorRules.shouldEat(recruit.hunger)) return false
         foodSlot = findFoodSlot()
         return foodSlot >= 0
     }

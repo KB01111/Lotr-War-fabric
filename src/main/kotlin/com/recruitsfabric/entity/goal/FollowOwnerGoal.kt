@@ -21,7 +21,7 @@ class FollowOwnerGoal(
     override fun canUse(): Boolean {
         if (recruit.followState != FollowState.FOLLOW) return false
         val owner = recruit.getOwnerEntity() ?: return false
-        return recruit.distanceToSqr(owner) > (stopDistance * stopDistance).toDouble()
+        return recruit.distanceToSqr(owner) > (startDistance * startDistance).toDouble()
     }
 
     override fun canContinueToUse(): Boolean {
