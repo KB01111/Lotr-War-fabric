@@ -21,7 +21,10 @@ class CrossBowmanEntity(type: EntityType<out CrossBowmanEntity>, level: Level) :
 
     override fun registerGoals() {
         super.registerGoals()
-        goalSelector.addGoal(2, RangedAttackGoal(this, 1.0, 40, 80, 15.0f))
+        goalSelector.addGoal(2, object : RangedAttackGoal(this, 1.0, 40, 80, 15.0f) {
+            override fun canUse(): Boolean = this@CrossBowmanEntity.isHolding(Items.CROSSBOW) && super.canUse()
+            override fun canContinueToUse(): Boolean = this@CrossBowmanEntity.isHolding(Items.CROSSBOW) && super.canContinueToUse()
+        })
         goalSelector.addGoal(3, MeleeAttackGoal(this, 1.05, true))
     }
 
