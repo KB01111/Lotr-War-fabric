@@ -27,8 +27,9 @@ class RecruitTableBlock(properties: BlockBehaviour.Properties) : Block(propertie
         val cx = pos.x + 0.5
         val cy = pos.y + 0.5
         val cz = pos.z + 0.5
-        val searchBox = AABB(cx - 16, cy - 4, cz - 16, cx + 16, cy + 4, cz + 16)
+        val searchBox = AABB(cx - 16, cy - 16, cz - 16, cx + 16, cy + 16, cz + 16)
         val nobles = level.getEntitiesOfClass(VillagerNobleEntity::class.java, searchBox)
+            .filter { it.distanceToSqr(cx, cy, cz) <= 16.0 * 16.0 }
 
         if (nobles.isEmpty()) {
             player.sendSystemMessage(Component.literal("No Noble Villager nearby."))
