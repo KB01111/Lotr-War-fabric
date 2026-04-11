@@ -28,7 +28,11 @@ class EatFoodGoal(
         return foodSlot >= 0
     }
 
-    override fun canContinueToUse(): Boolean = eatingTick < 30 && foodSlot >= 0
+    override fun canContinueToUse(): Boolean {
+        if (recruit.level().isClientSide) return false
+        if (recruit.target != null) return false
+        return eatingTick < 30 && foodSlot >= 0
+    }
 
     override fun start() {
         eatingTick = 0

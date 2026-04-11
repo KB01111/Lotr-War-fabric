@@ -215,7 +215,8 @@ abstract class AbstractRecruitEntity(
         shieldMode = input.getIntOr("ShieldMode", 0) != 0
         listen = input.getIntOr("Listen", 1) != 0
         groupId = input.getIntOr("GroupId", 0)
-        rangedMode = input.getIntOr("RangedMode", if (supportsRangedCommands()) 1 else 0) != 0
+        val storedRangedMode = input.getIntOr("RangedMode", if (supportsRangedCommands()) 1 else 0)
+        rangedMode = (storedRangedMode != 0) && supportsRangedCommands()
         val holdY = input.getIntOr("HoldY", Int.MIN_VALUE)
         if (holdY != Int.MIN_VALUE) {
             holdPosX = input.getIntOr("HoldX", 0)
