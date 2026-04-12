@@ -16,21 +16,27 @@ import kotlin.math.sqrt
 class NomadEntity(type: EntityType<out NomadEntity>, level: Level) :
     AbstractRecruitEntity(type, level), RangedAttackMob {
 
+    init {
+        rangedMode = true
+    }
+
     override fun registerGoals() {
         super.registerGoals()
         goalSelector.addGoal(2, object : RangedAttackGoal(this, 1.0, 20, 40, 15.0f) {
-            private fun hasBow(): Boolean =
-                getMainHandItem().`is`(Items.BOW) || getOffhandItem().`is`(Items.BOW)
+            override fun canUse(): Boolean =
+                RecruitBehaviorRules.shouldUseRangedAttack(this@NomadEntity.rangedMode, this@NomadEntity.isHolding(Items.BOW)) &&
+                    super.canUse()
 
-            override fun canUse(): Boolean = hasBow() && super.canUse()
-            override fun canContinueToUse(): Boolean = hasBow() && super.canContinueToUse()
+            override fun canContinueToUse(): Boolean =
+                RecruitBehaviorRules.shouldUseRangedAttack(this@NomadEntity.rangedMode, this@NomadEntity.isHolding(Items.BOW)) &&
+                    super.canContinueToUse()
         })
         goalSelector.addGoal(3, MeleeAttackGoal(this, 1.1, true))
     }
 
     override fun performRangedAttack(target: LivingEntity, distanceFactor: Float) {
         val level = level()
-        if (level.isClientSide) return
+        if (level.isClientSide || !RecruitBehaviorRules.shouldUseRangedAttack(rangedMode, isHolding(Items.BOW))) return
         val hand = ProjectileUtil.getWeaponHoldingHand(this, Items.BOW)
         val bow = getItemInHand(hand)
         val arrow = ProjectileUtil.getMobArrow(this, bow, distanceFactor, ItemStack.EMPTY)
@@ -41,6 +47,10 @@ class NomadEntity(type: EntityType<out NomadEntity>, level: Level) :
         arrow.shoot(dx, dy + dist * 0.2, dz, 1.6f, 12f)
         level.addFreshEntity(arrow)
     }
+
+    override fun supportsMountCommands(): Boolean = true
+
+    override fun supportsRangedCommands(): Boolean = true
 
     companion object {
         fun createAttributes(): AttributeSupplier.Builder =

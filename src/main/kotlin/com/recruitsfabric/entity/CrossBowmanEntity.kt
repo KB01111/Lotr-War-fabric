@@ -1,5 +1,6 @@
 package com.recruitsfabric.entity
 
+import com.recruitsfabric.entity.goal.RecruitCrossbowAttackGoal
 import net.minecraft.network.syncher.EntityDataAccessor
 import net.minecraft.network.syncher.EntityDataSerializers
 import net.minecraft.network.syncher.SynchedEntityData
@@ -8,7 +9,6 @@ import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier
 import net.minecraft.world.entity.ai.attributes.Attributes
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal
-import net.minecraft.world.entity.ai.goal.RangedAttackGoal
 import net.minecraft.world.entity.monster.CrossbowAttackMob
 import net.minecraft.world.entity.projectile.ProjectileUtil
 import net.minecraft.world.item.ItemStack
@@ -19,12 +19,13 @@ import kotlin.math.sqrt
 class CrossBowmanEntity(type: EntityType<out CrossBowmanEntity>, level: Level) :
     AbstractRecruitEntity(type, level), CrossbowAttackMob {
 
+    init {
+        rangedMode = true
+    }
+
     override fun registerGoals() {
         super.registerGoals()
-        goalSelector.addGoal(2, object : RangedAttackGoal(this, 1.0, 40, 80, 15.0f) {
-            override fun canUse(): Boolean = this@CrossBowmanEntity.isHolding(Items.CROSSBOW) && super.canUse()
-            override fun canContinueToUse(): Boolean = this@CrossBowmanEntity.isHolding(Items.CROSSBOW) && super.canContinueToUse()
-        })
+        goalSelector.addGoal(2, RecruitCrossbowAttackGoal(this, 1.0, 15.0f))
         goalSelector.addGoal(3, MeleeAttackGoal(this, 1.05, true))
     }
 
@@ -40,7 +41,7 @@ class CrossBowmanEntity(type: EntityType<out CrossBowmanEntity>, level: Level) :
     // RangedAttackMob (inherited via CrossbowAttackMob)
     override fun performRangedAttack(target: LivingEntity, distanceFactor: Float) {
         val level = level()
-        if (level.isClientSide) return
+        if (level.isClientSide || !RecruitBehaviorRules.shouldUseRangedAttack(rangedMode, isHolding(Items.CROSSBOW))) return
         val hand = ProjectileUtil.getWeaponHoldingHand(this, Items.CROSSBOW)
         val crossbow = getItemInHand(hand)
         val arrow = ProjectileUtil.getMobArrow(this, crossbow, distanceFactor, ItemStack.EMPTY)
@@ -51,6 +52,8 @@ class CrossBowmanEntity(type: EntityType<out CrossBowmanEntity>, level: Level) :
         arrow.shoot(dx, dy + dist * 0.2, dz, 1.8f, 8f)
         level.addFreshEntity(arrow)
     }
+
+    override fun supportsRangedCommands(): Boolean = true
 
     override fun defineSynchedData(builder: SynchedEntityData.Builder) {
         super.defineSynchedData(builder)

@@ -17,5 +17,5 @@ class VillagerNobleRenderer(context: EntityRendererProvider.Context) :
     override fun createRenderState(): VillagerNobleRenderState = VillagerNobleRenderState()
 
     override fun getTextureLocation(state: VillagerNobleRenderState): Identifier =
-        Identifier.withDefaultNamespace("textures/entity/villager/villager.png")
+        RenderTextures.FALLBACK_VILLAGER_TEXTURE
 }

@@ -37,8 +37,7 @@ class RecruitTableBlock(properties: BlockBehaviour.Properties) : Block(propertie
         }
 
         val nearest = nobles.minByOrNull { it.distanceToSqr(cx, cy, cz) }!!
-        nearest.tryHire(player)
-        return InteractionResult.SUCCESS
+        return nearest.tryHire(player)
     }
 
     companion object {

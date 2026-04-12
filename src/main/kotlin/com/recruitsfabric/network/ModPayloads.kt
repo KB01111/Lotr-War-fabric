@@ -3,6 +3,7 @@ package com.recruitsfabric.network
 import com.recruitsfabric.entity.AbstractRecruitEntity
 import com.recruitsfabric.entity.AggroState
 import com.recruitsfabric.entity.FollowState
+import net.minecraft.world.entity.animal.equine.AbstractHorse
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
 import net.minecraft.server.level.ServerLevel
@@ -29,7 +30,7 @@ object ModPayloads {
         if (payload.entityId == -1) {
             // Group command: apply to all owned recruits in range
             level.getEntitiesOfClass(AbstractRecruitEntity::class.java, player.boundingBox.inflate(200.0)) {
-                it.isOwnedBy(player)
+                it.isOwnedBy(player) && (it.listen || (payload.action == CommandAction.LISTEN && payload.value != 0))
             }.forEach { applyCommand(it, payload) }
         } else {
             entity?.let { if (it.isOwnedBy(player)) applyCommand(it, payload) }
@@ -51,8 +52,29 @@ object ModPayloads {
             CommandAction.DISBAND       -> recruit.discard()
             CommandAction.CLEAR_TARGET  -> recruit.target = null
             CommandAction.SET_SHIELD    -> recruit.shieldMode = payload.value != 0
-            else -> { /* deferred: MOUNT, DISMOUNT, LISTEN, SET_GROUP, SET_RANGED */ }
+            CommandAction.LISTEN        -> recruit.listen = payload.value != 0
+            CommandAction.SET_GROUP     -> recruit.groupId = payload.value
+            CommandAction.SET_RANGED    -> if (recruit.supportsRangedCommands()) {
+                recruit.rangedMode = payload.value != 0
+            }
+            CommandAction.MOUNT         -> mountNearestHorse(recruit)
+            CommandAction.DISMOUNT      -> if (recruit.supportsMountCommands()) {
+                recruit.stopRiding()
+            }
         }
+    }
+
+    private fun mountNearestHorse(recruit: AbstractRecruitEntity) {
+        if (!recruit.supportsMountCommands() || recruit.isPassenger) return
+
+        val nearestHorse = recruit.level().getEntitiesOfClass(
+            AbstractHorse::class.java,
+            recruit.boundingBox.inflate(8.0)
+        ) { horse ->
+            horse.isAlive && !horse.isVehicle
+        }.minByOrNull(recruit::distanceToSqr)
+
+        nearestHorse?.let { horse -> recruit.startRiding(horse, true, true) }
     }
 
     /** Send the open-command-screen packet from server to client. */

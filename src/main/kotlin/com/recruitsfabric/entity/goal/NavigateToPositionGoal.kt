@@ -2,6 +2,7 @@ package com.recruitsfabric.entity.goal
 
 import com.recruitsfabric.entity.AbstractRecruitEntity
 import com.recruitsfabric.entity.FollowState
+import com.recruitsfabric.entity.RecruitBehaviorRules
 import net.minecraft.world.entity.ai.goal.Goal
 import java.util.EnumSet
 
@@ -21,7 +22,7 @@ class NavigateToPositionGoal(
         val vec = recruit.holdVec ?: return false
         return recruit.followState == FollowState.BACK_TO_POS &&
             recruit.hasHoldPos &&
-            (recruit.navigation.isInProgress || recruit.distanceToSqr(vec.x, vec.y, vec.z) <= 2.25)
+            !RecruitBehaviorRules.hasReachedHoldPosition(recruit.distanceToSqr(vec.x, vec.y, vec.z))
     }
 
     override fun start() {
@@ -29,12 +30,18 @@ class NavigateToPositionGoal(
         recruit.navigation.moveTo(vec.x, vec.y, vec.z, speedModifier)
     }
 
+    override fun stop() {
+        recruit.navigation.stop()
+    }
     override fun tick() {
         val vec = recruit.holdVec ?: return
-        if (recruit.distanceToSqr(vec.x, vec.y, vec.z) <= 2.25) {
+        val distanceToGoalSqr = recruit.distanceToSqr(vec.x, vec.y, vec.z)
+        if (RecruitBehaviorRules.hasReachedHoldPosition(distanceToGoalSqr)) {
             recruit.navigation.stop()
             // Switch to hold — canContinueToUse() returns false next tick, goal drops cleanly
             recruit.followState = FollowState.HOLD_POSITION
+        } else if (!recruit.navigation.isInProgress) {
+            recruit.navigation.moveTo(vec.x, vec.y, vec.z, speedModifier)
         }
     }
 }

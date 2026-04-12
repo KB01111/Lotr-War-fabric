@@ -27,5 +27,5 @@ class RecruitRenderer(context: EntityRendererProvider.Context) :
     }
 
     override fun getTextureLocation(state: RecruitRenderState): Identifier =
-        Identifier.withDefaultNamespace("textures/entity/villager/villager.png")
+        RenderTextures.FALLBACK_VILLAGER_TEXTURE
 }

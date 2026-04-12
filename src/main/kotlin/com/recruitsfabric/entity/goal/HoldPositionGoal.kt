@@ -2,6 +2,7 @@ package com.recruitsfabric.entity.goal
 
 import com.recruitsfabric.entity.AbstractRecruitEntity
 import com.recruitsfabric.entity.FollowState
+import com.recruitsfabric.entity.RecruitBehaviorRules
 import net.minecraft.world.entity.ai.goal.Goal
 import java.util.EnumSet
 
@@ -21,7 +22,8 @@ class HoldPositionGoal(
 
     override fun start() {
         val vec = recruit.holdVec ?: return
-        if (recruit.distanceToSqr(vec.x, vec.y, vec.z) > 4.0) {
+        val distSq = recruit.distanceToSqr(vec.x, vec.y, vec.z)
+        if (!RecruitBehaviorRules.hasReachedHoldPosition(distSq)) {
             recruit.navigation.moveTo(vec.x, vec.y, vec.z, 1.0)
         }
     }
@@ -32,9 +34,9 @@ class HoldPositionGoal(
     override fun tick() {
         val vec = recruit.holdVec ?: return
         val distSq = recruit.distanceToSqr(vec.x, vec.y, vec.z)
-        if (distSq <= 1.0) {
+        if (RecruitBehaviorRules.hasReachedHoldPosition(distSq)) {
             recruit.navigation.stop()
-        } else if (distSq > 4.0) {
+        } else if (!recruit.navigation.isInProgress) {
             recruit.navigation.moveTo(vec.x, vec.y, vec.z, 1.0)
         }
     }

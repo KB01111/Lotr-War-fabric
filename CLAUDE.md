@@ -28,6 +28,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ```
 
 Run a single test class:
+
 ```bash
 ./gradlew test --tests "com.recruitsfabric.AggroStateTest"
 ```
@@ -62,7 +63,7 @@ Loom's `splitEnvironmentSourceSets()` creates four source sets:
 
 ### Entity Hierarchy (intentionally flat)
 
-```
+```text
 PathfinderMob
   └─ AbstractRecruitEntity          # synched data, inventory, NBT, ownership, AI goals
        ├─ RecruitEntity             # basic melee
