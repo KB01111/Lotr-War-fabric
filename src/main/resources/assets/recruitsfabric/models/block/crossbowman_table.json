@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "recruitsfabric:block/crossbowman_table"
-  }
+  "parent": "minecraft:block/crafting_table"
 }

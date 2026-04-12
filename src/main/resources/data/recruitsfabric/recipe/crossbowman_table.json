@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PCP",
+    "PEP",
+    "PCP"
+  ],
+  "key": {
+    "P": "minecraft:oak_planks",
+    "E": "minecraft:emerald",
+    "C": "minecraft:crossbow"
+  },
+  "result": {
+    "id": "recruitsfabric:crossbowman_table",
+    "count": 1
+  }
+}

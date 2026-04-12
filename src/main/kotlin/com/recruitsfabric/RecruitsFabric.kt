@@ -5,6 +5,7 @@ import com.recruitsfabric.init.ModBlocks
 import com.recruitsfabric.init.ModEntityTypes
 import com.recruitsfabric.init.ModItems
 import com.recruitsfabric.init.ModMenuTypes
+import com.recruitsfabric.init.ModSounds
 import com.recruitsfabric.network.ModPayloads
 import net.fabricmc.api.ModInitializer
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback
@@ -20,6 +21,7 @@ object RecruitsFabric : ModInitializer {
         ModBlocks.register()
         ModItems.register()
         ModMenuTypes.register()
+        ModSounds.register()
         ModPayloads.registerServer()
 
         // Register /recruits command

@@ -1,14 +1,17 @@
 package com.recruitsfabric.entity
 
+import com.recruitsfabric.init.ModSounds
 import net.minecraft.core.component.DataComponents
 import net.minecraft.core.UUIDUtil
 import net.minecraft.network.syncher.EntityDataAccessor
 import net.minecraft.network.syncher.EntityDataSerializers
 import net.minecraft.network.syncher.SynchedEntityData
 import net.minecraft.server.level.ServerPlayer
+import net.minecraft.sounds.SoundEvent
 import net.minecraft.world.DifficultyInstance
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
+import net.minecraft.world.damagesource.DamageSource
 import net.minecraft.world.entity.EntitySpawnReason
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.EquipmentSlot
@@ -113,6 +116,10 @@ abstract class AbstractRecruitEntity(
 
     open fun prefersMountedCombat(): Boolean = false
 
+    open fun supportsMountCommands(): Boolean = prefersMountedCombat()
+
+    open fun supportsRangedCommands(): Boolean = canUseRangedCombat()
+
     open fun followSpeed(): Double = 1.05
 
     open fun rangedAttackInterval(): Int = 30
@@ -130,8 +137,8 @@ abstract class AbstractRecruitEntity(
         hunger = MAX_HUNGER
         clearHoldPos()
         target = null
-        defensiveMode = defaultDefensiveMode()
-        rangedMode = defaultRangedMode()
+        defensiveMode = defaultDefensiveMode() && canUseShieldWall()
+        rangedMode = defaultRangedMode() && supportsRangedCommands()
         applyDefaultLoadout()
         health = maxHealth
         navigation.stop()
@@ -146,6 +153,12 @@ abstract class AbstractRecruitEntity(
         setItemSlot(EquipmentSlot.OFFHAND, inventory.getItem(RecruitInventory.SLOT_OFFHAND))
         setItemSlot(EquipmentSlot.MAINHAND, inventory.getItem(RecruitInventory.SLOT_MAINHAND))
     }
+
+    override fun getHurtSound(damageSource: DamageSource): SoundEvent = ModSounds.RECRUIT_HURT
+
+    override fun getDeathSound(): SoundEvent = ModSounds.RECRUIT_DEATH
+
+    override fun getAmbientSound(): SoundEvent = ModSounds.RECRUIT_AMBIENT
 
     // ── Lifecycle ─────────────────────────────────────────────────────────────
     override fun registerGoals() {
@@ -163,8 +176,8 @@ abstract class AbstractRecruitEntity(
         spawnGroupData: SpawnGroupData?
     ): SpawnGroupData? {
         variant = random.nextInt(20)
-        defensiveMode = defaultDefensiveMode()
-        rangedMode = defaultRangedMode()
+        defensiveMode = defaultDefensiveMode() && canUseShieldWall()
+        rangedMode = defaultRangedMode() && supportsRangedCommands()
         applyDefaultLoadout()
         return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData)
     }
@@ -236,8 +249,8 @@ abstract class AbstractRecruitEntity(
         followState = FollowState.fromId(input.getIntOr("FollowState", FollowState.FOLLOW.id))
         variant = input.getIntOr("Variant", 0)
         hunger = input.getIntOr("Hunger", MAX_HUNGER)
-        defensiveMode = input.getIntOr("DefensiveMode", if (defaultDefensiveMode()) 1 else 0) != 0
-        rangedMode = input.getIntOr("RangedMode", if (defaultRangedMode()) 1 else 0) != 0
+        defensiveMode = input.getIntOr("DefensiveMode", if (defaultDefensiveMode()) 1 else 0) != 0 && canUseShieldWall()
+        rangedMode = input.getIntOr("RangedMode", if (defaultRangedMode()) 1 else 0) != 0 && supportsRangedCommands()
         val holdY = input.getIntOr("HoldY", Int.MIN_VALUE)
         if (holdY != Int.MIN_VALUE) {
             holdPosX = input.getIntOr("HoldX", 0)

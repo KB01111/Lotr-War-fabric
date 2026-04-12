@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SPS",
+    "PEP",
+    "SPS"
+  ],
+  "key": {
+    "P": "minecraft:oak_planks",
+    "E": "minecraft:emerald",
+    "S": "minecraft:saddle"
+  },
+  "result": {
+    "id": "recruitsfabric:horseman_table",
+    "count": 1
+  }
+}

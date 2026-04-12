@@ -1,0 +1,5 @@
+{
+  "recruit.hurt":    { "sounds": [{"name": "minecraft:entity.villager.hurt",    "type": "event"}] },
+  "recruit.death":   { "sounds": [{"name": "minecraft:entity.villager.death",   "type": "event"}] },
+  "recruit.ambient": { "sounds": [{"name": "minecraft:entity.villager.ambient", "type": "event"}] }
+}

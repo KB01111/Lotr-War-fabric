@@ -92,14 +92,8 @@ object ModPayloads {
                 recruit.holdPosZ = if (payload.posZ == 0) player.blockZ else payload.posZ
                 recruit.followState = FollowState.BACK_TO_POS
             }
-            CommandAction.MOUNT         -> {
-                if (!recruit.isPassenger) {
-                    recruit.level().getEntitiesOfClass(AbstractHorse::class.java, recruit.boundingBox.inflate(6.0)) {
-                        it.isAlive && it.passengers.isEmpty()
-                    }.minByOrNull { recruit.distanceToSqr(it) }?.let { recruit.startRiding(it) }
-                }
-            }
-            CommandAction.DISMOUNT      -> if (recruit.isPassenger) recruit.stopRiding()
+            CommandAction.MOUNT         -> mountNearestHorse(recruit)
+            CommandAction.DISMOUNT      -> if (recruit.supportsMountCommands() && recruit.isPassenger) recruit.stopRiding()
             CommandAction.DISBAND       -> {
                 if (recruit.isPassenger) recruit.stopRiding()
                 recruit.ownerUUID = null
@@ -108,9 +102,17 @@ object ModPayloads {
                 recruit.target = null
             }
             CommandAction.CLEAR_TARGET  -> recruit.target = null
-            CommandAction.SET_RANGED    -> recruit.rangedMode = payload.value != 0 && recruit.canUseRangedCombat()
+            CommandAction.SET_RANGED    -> recruit.rangedMode = payload.value != 0 && recruit.supportsRangedCommands()
             else -> { /* reserved for future phases */ }
         }
+    }
+
+    private fun mountNearestHorse(recruit: AbstractRecruitEntity) {
+        if (!recruit.supportsMountCommands() || recruit.isPassenger) return
+
+        recruit.level().getEntitiesOfClass(AbstractHorse::class.java, recruit.boundingBox.inflate(6.0)) {
+            it.isAlive && it.passengers.isEmpty()
+        }.minByOrNull { recruit.distanceToSqr(it) }?.let { recruit.startRiding(it) }
     }
 
     /** Send the open-command-screen packet from server to client. */

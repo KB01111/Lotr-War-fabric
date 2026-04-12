@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PPP",
+    "PEP",
+    "PPP"
+  ],
+  "key": {
+    "P": "minecraft:oak_planks",
+    "E": "minecraft:emerald"
+  },
+  "result": {
+    "id": "recruitsfabric:recruit_table",
+    "count": 1
+  }
+}

@@ -56,5 +56,7 @@
   "message.recruitsfabric.noble.hired": "Hired %1$s for %2$s emeralds.",
 
   "key.recruitsfabric.command_screen": "Open Command Screen",
-  "key.categories.recruitsfabric": "Recruits Fabric"
+  "key.categories.recruitsfabric": "Recruits Fabric",
+
+  "itemGroup.recruitsfabric.recruits": "Recruits Fabric"
 }

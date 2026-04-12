@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PBP",
+    "PEP",
+    "PBP"
+  ],
+  "key": {
+    "P": "minecraft:oak_planks",
+    "E": "minecraft:emerald",
+    "B": "minecraft:bow"
+  },
+  "result": {
+    "id": "recruitsfabric:bowman_table",
+    "count": 1
+  }
+}

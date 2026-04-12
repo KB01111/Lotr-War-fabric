@@ -17,6 +17,8 @@ class HorsemanEntity(type: EntityType<out HorsemanEntity>, level: Level) : Abstr
 
     override fun prefersMountedCombat(): Boolean = true
 
+    override fun supportsMountCommands(): Boolean = true
+
     override fun followSpeed(): Double = 1.18
 
     override fun applyDefaultLoadout() {
