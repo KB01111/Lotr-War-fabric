@@ -50,11 +50,10 @@ object ModPayloads {
 
         val level: ServerLevel = player.level()
         val recruits = if (payload.entityId == -1) {
-            val maxDistanceSq = GROUP_COMMAND_RANGE * GROUP_COMMAND_RANGE
-            level.allEntities.asSequence()
-                .filterIsInstance<AbstractRecruitEntity>()
-                .filter { it.isOwnedBy(player) && it.distanceToSqr(player) <= maxDistanceSq }
-                .toList()
+            level.getEntitiesOfClass(
+                AbstractRecruitEntity::class.java,
+                player.boundingBox.inflate(GROUP_COMMAND_RANGE)
+            ) { it.isOwnedBy(player) && it.distanceToSqr(player) <= GROUP_COMMAND_RANGE * GROUP_COMMAND_RANGE }
         } else {
             listOfNotNull(level.getEntity(payload.entityId) as? AbstractRecruitEntity)
                 .filter { it.isOwnedBy(player) }
