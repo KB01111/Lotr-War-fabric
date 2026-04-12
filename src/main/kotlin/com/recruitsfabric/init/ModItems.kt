@@ -1,6 +1,8 @@
 package com.recruitsfabric.init
 
 import com.recruitsfabric.RecruitsFabric.MOD_ID
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTabOutput
 import net.minecraft.core.Registry
 import net.minecraft.core.component.DataComponents
 import net.minecraft.core.registries.BuiltInRegistries
@@ -9,6 +11,7 @@ import net.minecraft.nbt.CompoundTag
 import net.minecraft.resources.Identifier
 import net.minecraft.resources.ResourceKey
 import net.minecraft.world.entity.EntityType
+import net.minecraft.world.item.CreativeModeTabs
 import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.SpawnEggItem
@@ -57,5 +60,23 @@ object ModItems {
         BuiltInRegistries.ITEM, Identifier.fromNamespaceAndPath(MOD_ID, name), item
     )
 
-    fun register() { /* items registered via field initialisation */ }
+    fun register() {
+        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register { entries: FabricCreativeModeTabOutput ->
+            entries.accept(RECRUIT_TABLE)
+            entries.accept(SHIELDMAN_TABLE)
+            entries.accept(BOWMAN_TABLE)
+            entries.accept(CROSSBOWMAN_TABLE)
+            entries.accept(HORSEMAN_TABLE)
+            entries.accept(NOMAD_TABLE)
+        }
+        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS).register { entries: FabricCreativeModeTabOutput ->
+            entries.accept(RECRUIT_SPAWN_EGG)
+            entries.accept(RECRUIT_SHIELDMAN_SPAWN_EGG)
+            entries.accept(BOWMAN_SPAWN_EGG)
+            entries.accept(CROSSBOWMAN_SPAWN_EGG)
+            entries.accept(HORSEMAN_SPAWN_EGG)
+            entries.accept(NOMAD_SPAWN_EGG)
+            entries.accept(VILLAGER_NOBLE_SPAWN_EGG)
+        }
+    }
 }

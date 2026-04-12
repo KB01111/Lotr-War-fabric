@@ -23,14 +23,23 @@
   "item.recruitsfabric.villager_noble_spawn_egg": "Noble Villager Spawn Egg",
 
   "screen.recruitsfabric.command": "Recruit Commands",
+  "screen.recruitsfabric.command_all": "All Recruits",
   "screen.recruitsfabric.inventory": "Recruit Inventory",
 
   "recruitsfabric.section.movement": "── Movement ──",
   "recruitsfabric.section.combat": "── Combat Mode ──",
+  "recruitsfabric.section.utility": "── Utility ──",
 
   "recruitsfabric.command.follow": "Follow",
   "recruitsfabric.command.hold": "Hold Position",
+  "recruitsfabric.command.move_here": "Move Here",
   "recruitsfabric.command.wander": "Wander",
+  "recruitsfabric.command.shield.on": "Shield: On",
+  "recruitsfabric.command.shield.off": "Shield: Off",
+  "recruitsfabric.command.ranged.on": "Ranged: On",
+  "recruitsfabric.command.ranged.off": "Ranged: Off",
+  "recruitsfabric.command.mount": "Mount",
+  "recruitsfabric.command.dismount": "Dismount",
   "recruitsfabric.command.clear_target": "Clear Target",
   "recruitsfabric.command.disband": "Disband",
 
@@ -38,6 +47,13 @@
   "recruitsfabric.aggro.neutral": "Neutral",
   "recruitsfabric.aggro.aggressive": "Aggressive",
   "recruitsfabric.aggro.raid": "Raid",
+
+  "message.recruitsfabric.command.unsupported": "Command %s is reserved for a later phase.",
+  "message.recruitsfabric.command.no_recruits": "You do not have any owned recruits in command range.",
+  "message.recruitsfabric.noble.no_table": "This noble needs a recruit table nearby before they can hire anyone.",
+  "message.recruitsfabric.noble.need_emeralds": "Hiring from %2$s costs %1$s emeralds.",
+  "message.recruitsfabric.noble.spawn_failed": "The noble could not summon that recruit.",
+  "message.recruitsfabric.noble.hired": "Hired %1$s for %2$s emeralds.",
 
   "key.recruitsfabric.command_screen": "Open Command Screen",
   "key.categories.recruitsfabric": "Recruits Fabric"

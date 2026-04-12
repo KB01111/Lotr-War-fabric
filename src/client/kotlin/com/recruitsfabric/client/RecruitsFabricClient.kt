@@ -50,7 +50,7 @@ object RecruitsFabricClient : ClientModInitializer {
         // ── Inventory screen ──────────────────────────────────────────────────
         MenuScreens.register(ModMenuTypes.RECRUIT_INVENTORY, ::RecruitInventoryScreen)
 
-        // ── Key binding (R → open command screen for nearest owned recruit) ──
+        // ── Key binding (R → open command screen for nearby owned recruits) ──
         val cmdKey = KeyMappingHelper.registerKeyMapping(KeyBindings.OPEN_COMMAND_SCREEN)
         ClientTickEvents.END_CLIENT_TICK.register { client ->
             while (cmdKey.consumeClick()) {
@@ -65,7 +65,9 @@ object RecruitsFabricClient : ClientModInitializer {
                     CommandScreen(
                         payload.entityId,
                         AggroState.fromId(payload.aggroStateId),
-                        FollowState.fromId(payload.followStateId)
+                        FollowState.fromId(payload.followStateId),
+                        payload.defensiveMode,
+                        payload.rangedMode
                     )
                 )
             }
@@ -81,7 +83,7 @@ object RecruitsFabricClient : ClientModInitializer {
             .minByOrNull { it.distanceToSqr(player) } ?: return
 
         client.setScreen(
-            CommandScreen(recruit.id, recruit.aggroState, recruit.followState)
+            CommandScreen(-1, recruit.aggroState, recruit.followState, recruit.defensiveMode, recruit.rangedMode)
         )
     }
 }

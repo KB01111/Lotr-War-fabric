@@ -20,12 +20,25 @@ class BowmanEntity(type: EntityType<out BowmanEntity>, level: Level) :
         goalSelector.addGoal(2, MeleeAttackGoal(this, 1.05, true))
     }
 
+    override fun defaultRangedMode(): Boolean = true
+
+    override fun canUseRangedCombat(): Boolean = true
+
+    override fun rangedAttackInterval(): Int = 26
+
+    override fun rangedAttackRange(): Double = 18.0
+
+    override fun applyDefaultLoadout() {
+        ensureSlotItem(RecruitInventory.SLOT_MAINHAND, ItemStack(Items.BOW))
+        ensureSlotItem(RecruitInventory.SLOT_CHEST, ItemStack(Items.LEATHER_CHESTPLATE))
+    }
+
     override fun performRangedAttack(target: LivingEntity, distanceFactor: Float) {
         val level = level()
         if (level.isClientSide) return
         val hand = ProjectileUtil.getWeaponHoldingHand(this, Items.BOW)
         val bow = getItemInHand(hand)
-        val arrow = ProjectileUtil.getMobArrow(this, bow, distanceFactor, ItemStack.EMPTY)
+        val arrow = ProjectileUtil.getMobArrow(this, bow, distanceFactor, ItemStack(Items.ARROW))
         val dx = target.x - x
         val dy = target.eyeY - (y + eyeHeight)
         val dz = target.z - z

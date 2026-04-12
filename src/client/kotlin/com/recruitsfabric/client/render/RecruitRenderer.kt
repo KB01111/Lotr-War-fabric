@@ -3,6 +3,7 @@ package com.recruitsfabric.client.render
 import com.recruitsfabric.RecruitsFabric.MOD_ID
 import com.recruitsfabric.client.model.ModEntityModelLayers
 import com.recruitsfabric.entity.AbstractRecruitEntity
+import com.recruitsfabric.init.ModEntityTypes
 import net.minecraft.client.model.HumanoidModel
 import net.minecraft.client.renderer.entity.EntityRendererProvider
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer
@@ -25,8 +26,17 @@ class RecruitRenderer(context: EntityRendererProvider.Context) :
         super.extractRenderState(entity, state, partialTick)
         state.variant = entity.variant
         state.aggroStateId = entity.aggroState.id
+        state.texturePath = when (entity.type) {
+            ModEntityTypes.RECRUIT -> "textures/entity/recruit/recruit.png"
+            ModEntityTypes.RECRUIT_SHIELDMAN -> "textures/entity/recruit/shieldman.png"
+            ModEntityTypes.BOWMAN -> "textures/entity/recruit/bowman.png"
+            ModEntityTypes.CROSSBOWMAN -> "textures/entity/recruit/crossbowman.png"
+            ModEntityTypes.HORSEMAN -> "textures/entity/recruit/horseman.png"
+            ModEntityTypes.NOMAD -> "textures/entity/recruit/nomad.png"
+            else -> "textures/entity/recruit/recruit.png"
+        }
     }
 
     override fun getTextureLocation(state: RecruitRenderState): Identifier =
-        Identifier.fromNamespaceAndPath(MOD_ID, "textures/entity/recruit/default.png")
+        Identifier.fromNamespaceAndPath(MOD_ID, state.texturePath)
 }

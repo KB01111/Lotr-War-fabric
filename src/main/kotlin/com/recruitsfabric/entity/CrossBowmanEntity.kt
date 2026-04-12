@@ -23,6 +23,19 @@ class CrossBowmanEntity(type: EntityType<out CrossBowmanEntity>, level: Level) :
         goalSelector.addGoal(2, MeleeAttackGoal(this, 1.05, true))
     }
 
+    override fun defaultRangedMode(): Boolean = true
+
+    override fun canUseRangedCombat(): Boolean = true
+
+    override fun rangedAttackInterval(): Int = 34
+
+    override fun rangedAttackRange(): Double = 20.0
+
+    override fun applyDefaultLoadout() {
+        ensureSlotItem(RecruitInventory.SLOT_MAINHAND, ItemStack(Items.CROSSBOW))
+        ensureSlotItem(RecruitInventory.SLOT_CHEST, ItemStack(Items.LEATHER_CHESTPLATE))
+    }
+
     // CrossbowAttackMob interface
     override fun setChargingCrossbow(charging: Boolean) {
         entityData.set(DATA_CHARGING, charging)
@@ -38,7 +51,7 @@ class CrossBowmanEntity(type: EntityType<out CrossBowmanEntity>, level: Level) :
         if (level.isClientSide) return
         val hand = ProjectileUtil.getWeaponHoldingHand(this, Items.CROSSBOW)
         val crossbow = getItemInHand(hand)
-        val arrow = ProjectileUtil.getMobArrow(this, crossbow, distanceFactor, ItemStack.EMPTY)
+        val arrow = ProjectileUtil.getMobArrow(this, crossbow, distanceFactor, ItemStack(Items.ARROW))
         val dx = target.x - x
         val dy = target.eyeY - (y + eyeHeight)
         val dz = target.z - z

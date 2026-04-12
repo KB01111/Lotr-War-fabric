@@ -1,30 +1,40 @@
 package com.recruitsfabric.entity
 
+import net.minecraft.core.component.DataComponents
 import net.minecraft.core.UUIDUtil
 import net.minecraft.network.syncher.EntityDataAccessor
 import net.minecraft.network.syncher.EntityDataSerializers
 import net.minecraft.network.syncher.SynchedEntityData
+import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.DifficultyInstance
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.EntitySpawnReason
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.EquipmentSlot
+import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.entity.Mob
 import net.minecraft.world.entity.PathfinderMob
 import net.minecraft.world.entity.SpawnGroupData
+import net.minecraft.world.entity.ai.attributes.Attributes
 import net.minecraft.world.level.ServerLevelAccessor
 import net.minecraft.world.entity.ai.goal.FloatGoal
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal
+import net.minecraft.world.entity.animal.equine.AbstractHorse
+import net.minecraft.world.entity.monster.Enemy
+import net.minecraft.world.entity.monster.RangedAttackMob
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.storage.ValueInput
 import net.minecraft.world.level.storage.ValueOutput
 import net.minecraft.world.phys.Vec3
 import java.util.UUID
+import kotlin.math.sqrt
 
 abstract class AbstractRecruitEntity(
     type: EntityType<out AbstractRecruitEntity>,
@@ -58,6 +68,14 @@ abstract class AbstractRecruitEntity(
         get() = entityData.get(DATA_HUNGER)
         set(v) { entityData.set(DATA_HUNGER, v.coerceIn(0, MAX_HUNGER)) }
 
+    var defensiveMode: Boolean
+        get() = entityData.get(DATA_DEFENSIVE_MODE)
+        set(v) { entityData.set(DATA_DEFENSIVE_MODE, v) }
+
+    var rangedMode: Boolean
+        get() = entityData.get(DATA_RANGED_MODE)
+        set(v) { entityData.set(DATA_RANGED_MODE, v) }
+
     /** Y = Int.MIN_VALUE signals "unset". */
     var holdPosX: Int
         get() = entityData.get(DATA_HOLD_X)
@@ -73,6 +91,8 @@ abstract class AbstractRecruitEntity(
     val holdVec: Vec3? get() = if (hasHoldPos) Vec3(holdPosX + 0.5, holdPosY.toDouble(), holdPosZ + 0.5) else null
     fun clearHoldPos() { holdPosY = Int.MIN_VALUE }
 
+    private var rangedAttackCooldown = 0
+
     // ── Helpers ───────────────────────────────────────────────────────────────
     fun isOwned(): Boolean = ownerUUID != null
 
@@ -82,6 +102,40 @@ abstract class AbstractRecruitEntity(
     }
 
     fun isOwnedBy(player: Player): Boolean = player.uuid == ownerUUID
+
+    open fun defaultDefensiveMode(): Boolean = false
+
+    open fun defaultRangedMode(): Boolean = false
+
+    open fun canUseShieldWall(): Boolean = false
+
+    open fun canUseRangedCombat(): Boolean = false
+
+    open fun prefersMountedCombat(): Boolean = false
+
+    open fun followSpeed(): Double = 1.05
+
+    open fun rangedAttackInterval(): Int = 30
+
+    open fun rangedAttackRange(): Double = 14.0
+
+    protected open fun applyDefaultLoadout() {
+        ensureSlotItem(RecruitInventory.SLOT_MAINHAND, ItemStack(Items.IRON_SWORD))
+    }
+
+    fun prepareForHire(player: Player) {
+        ownerUUID = player.uuid
+        aggroState = AggroState.NEUTRAL
+        followState = FollowState.FOLLOW
+        hunger = MAX_HUNGER
+        clearHoldPos()
+        target = null
+        defensiveMode = defaultDefensiveMode()
+        rangedMode = defaultRangedMode()
+        applyDefaultLoadout()
+        health = maxHealth
+        navigation.stop()
+    }
 
     // ── Inventory ─────────────────────────────────────────────────────────────
     fun onInventoryChanged() {
@@ -109,23 +163,36 @@ abstract class AbstractRecruitEntity(
         spawnGroupData: SpawnGroupData?
     ): SpawnGroupData? {
         variant = random.nextInt(20)
+        defensiveMode = defaultDefensiveMode()
+        rangedMode = defaultRangedMode()
+        applyDefaultLoadout()
         return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData)
+    }
+
+    override fun aiStep() {
+        super.aiStep()
+        if (level().isClientSide) return
+
+        if (rangedAttackCooldown > 0) {
+            rangedAttackCooldown--
+        }
+
+        tickNeeds()
+        tickTargetSelection()
+        tickMountedBehavior()
+        tickOwnerMovement()
+        tickShieldBehavior()
+        tickRangedCombat()
     }
 
     override fun mobInteract(player: Player, hand: InteractionHand): InteractionResult {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS
         if (level().isClientSide) return InteractionResult.SUCCESS
 
-        val serverPlayer = player as? net.minecraft.server.level.ServerPlayer
+        val serverPlayer = player as? ServerPlayer
             ?: return super.mobInteract(player, hand)
 
-        if (!isOwned()) {
-            // Claim ownership
-            ownerUUID = player.uuid
-            followState = FollowState.FOLLOW
-            player.sendSystemMessage(net.minecraft.network.chat.Component.literal("${name.string} is now following you!"))
-            return InteractionResult.SUCCESS
-        }
+        if (!isOwned()) return InteractionResult.PASS
 
         if (!isOwnedBy(player)) return InteractionResult.PASS  // belongs to someone else
 
@@ -152,6 +219,8 @@ abstract class AbstractRecruitEntity(
         output.putInt("FollowState", followState.id)
         output.putInt("Variant", variant)
         output.putInt("Hunger", hunger)
+        output.putInt("DefensiveMode", if (defensiveMode) 1 else 0)
+        output.putInt("RangedMode", if (rangedMode) 1 else 0)
         if (hasHoldPos) {
             output.putInt("HoldX", holdPosX)
             output.putInt("HoldY", holdPosY)
@@ -167,6 +236,8 @@ abstract class AbstractRecruitEntity(
         followState = FollowState.fromId(input.getIntOr("FollowState", FollowState.FOLLOW.id))
         variant = input.getIntOr("Variant", 0)
         hunger = input.getIntOr("Hunger", MAX_HUNGER)
+        defensiveMode = input.getIntOr("DefensiveMode", if (defaultDefensiveMode()) 1 else 0) != 0
+        rangedMode = input.getIntOr("RangedMode", if (defaultRangedMode()) 1 else 0) != 0
         val holdY = input.getIntOr("HoldY", Int.MIN_VALUE)
         if (holdY != Int.MIN_VALUE) {
             holdPosX = input.getIntOr("HoldX", 0)
@@ -184,9 +255,196 @@ abstract class AbstractRecruitEntity(
         builder.define(DATA_OWNER_UUID, "")         // empty = no owner
         builder.define(DATA_VARIANT, 0)
         builder.define(DATA_HUNGER, MAX_HUNGER)
+        builder.define(DATA_DEFENSIVE_MODE, false)
+        builder.define(DATA_RANGED_MODE, false)
         builder.define(DATA_HOLD_X, 0)
         builder.define(DATA_HOLD_Y, Int.MIN_VALUE)  // sentinel = unset
         builder.define(DATA_HOLD_Z, 0)
+    }
+
+    private fun tickNeeds() {
+        if (tickCount % 80 == 0 && hunger > 0) {
+            hunger -= 1
+        }
+        if (tickCount % 40 == 0 && health < maxHealth && hunger > 10) {
+            heal(1.0f)
+        }
+        if (tickCount % 60 != 0) return
+        if (health >= maxHealth && hunger >= MAX_HUNGER / 2) return
+
+        val slot = (RecruitInventory.GENERAL_START..RecruitInventory.GENERAL_END).firstOrNull { index ->
+            inventory.getItem(index).has(DataComponents.FOOD)
+        } ?: return
+
+        val stack = inventory.getItem(slot)
+        stack.shrink(1)
+        if (stack.isEmpty) {
+            inventory.setItem(slot, ItemStack.EMPTY)
+        } else {
+            inventory.setItem(slot, stack)
+        }
+        hunger = (hunger + 40).coerceAtMost(MAX_HUNGER)
+        heal(3.0f)
+    }
+
+    private fun tickTargetSelection() {
+        val currentTarget = target
+        val maxRange = if (aggroState == AggroState.RAID) 28.0 else getAttributeValue(Attributes.FOLLOW_RANGE).coerceAtLeast(16.0)
+        if (currentTarget != null && (!currentTarget.isAlive || distanceToSqr(currentTarget) > maxRange * maxRange * 2.0)) {
+            target = null
+        }
+        if (tickCount % 20 != 0) return
+        val newTarget = chooseTarget()
+        if (newTarget != null || aggroState == AggroState.PASSIVE) {
+            target = newTarget
+        }
+    }
+
+    private fun tickOwnerMovement() {
+        val currentTarget = target
+        if (currentTarget != null && currentTarget.isAlive) {
+            val distanceSq = distanceToSqr(currentTarget)
+            if (!canUseRangedCombat() || !rangedMode || distanceSq < 16.0) {
+                navigation.moveTo(currentTarget, followSpeed() + 0.15)
+            } else if (distanceSq > rangedAttackRange() * rangedAttackRange()) {
+                navigation.moveTo(currentTarget, followSpeed())
+            } else {
+                navigation.stop()
+            }
+            return
+        }
+
+        when (followState) {
+            FollowState.FOLLOW -> {
+                val owner = getOwnerEntity() ?: return
+                val distanceSq = distanceToSqr(owner)
+                when {
+                    distanceSq > 20.0 * 20.0 -> teleportNear(owner)
+                    distanceSq > 5.0 * 5.0 -> navigation.moveTo(owner, followSpeed())
+                    else -> navigation.stop()
+                }
+            }
+            FollowState.HOLD_POSITION -> holdCurrentPosition(strict = true)
+            FollowState.BACK_TO_POS -> holdCurrentPosition(strict = false)
+            FollowState.WANDER -> { /* random stroll goal handles this */ }
+        }
+    }
+
+    private fun tickMountedBehavior() {
+        if (!prefersMountedCombat() || tickCount % 20 != 0) return
+        if (isPassenger) {
+            if (followState == FollowState.HOLD_POSITION && target == null) {
+                stopRiding()
+            }
+            return
+        }
+
+        val owner = getOwnerEntity()
+        val shouldMount = target != null || (owner != null && distanceToSqr(owner) > 9.0 * 9.0)
+        if (!shouldMount) return
+
+        val horse = level().getEntitiesOfClass(AbstractHorse::class.java, boundingBox.inflate(6.0)) {
+            it.isAlive && it.passengers.isEmpty()
+        }.minByOrNull { distanceToSqr(it) } ?: return
+
+        startRiding(horse)
+    }
+
+    private fun tickShieldBehavior() {
+        if (!canUseShieldWall() || !defensiveMode || !getItemBySlot(EquipmentSlot.OFFHAND).`is`(Items.SHIELD)) {
+            if (isUsingItem) stopUsingItem()
+            return
+        }
+
+        val currentTarget = target
+        if (currentTarget != null && currentTarget.isAlive && distanceToSqr(currentTarget) <= 25.0) {
+            if (!isUsingItem) startUsingItem(InteractionHand.OFF_HAND)
+        } else if (isUsingItem) {
+            stopUsingItem()
+        }
+    }
+
+    private fun tickRangedCombat() {
+        if (!canUseRangedCombat() || !rangedMode || rangedAttackCooldown > 0) return
+
+        val currentTarget = target ?: return
+        if (!currentTarget.isAlive) return
+        val range = rangedAttackRange()
+        val distanceSq = distanceToSqr(currentTarget)
+        if (distanceSq > range * range || !hasLineOfSight(currentTarget)) return
+
+        navigation.stop()
+        lookControl.setLookAt(currentTarget, 30.0f, 30.0f)
+        (this as? RangedAttackMob)?.performRangedAttack(currentTarget, (sqrt(distanceSq) / range).toFloat())
+        rangedAttackCooldown = rangedAttackInterval()
+    }
+
+    private fun chooseTarget(): LivingEntity? {
+        val owner = getOwnerEntity()
+        val retaliation = retaliationTarget(owner)
+        return when (aggroState) {
+            AggroState.PASSIVE -> retaliation
+            AggroState.NEUTRAL -> retaliation ?: hostileTarget(owner, aggressive = false)
+            AggroState.AGGRESSIVE -> retaliation ?: hostileTarget(owner, aggressive = true)
+            AggroState.RAID -> retaliation ?: hostileTarget(owner, aggressive = true, raidRange = true)
+        }
+    }
+
+    private fun retaliationTarget(owner: Player?): LivingEntity? =
+        listOfNotNull(lastHurtByMob, owner?.lastHurtByMob)
+            .firstOrNull { isTargetCandidate(it, owner, aggressive = true) }
+
+    private fun hostileTarget(owner: Player?, aggressive: Boolean, raidRange: Boolean = false): LivingEntity? {
+        val range = if (raidRange) 28.0 else getAttributeValue(Attributes.FOLLOW_RANGE).coerceAtLeast(16.0)
+        return level().getEntitiesOfClass(LivingEntity::class.java, boundingBox.inflate(range)) { candidate ->
+            isTargetCandidate(candidate, owner, aggressive)
+        }.minByOrNull { distanceToSqr(it) }
+    }
+
+    private fun isTargetCandidate(candidate: LivingEntity?, owner: Player?, aggressive: Boolean): Boolean {
+        if (candidate == null || !candidate.isAlive || candidate == this) return false
+        if (candidate is Player && (candidate == owner || candidate.isCreative || candidate.isSpectator)) return false
+        if (candidate is AbstractRecruitEntity && candidate.ownerUUID == ownerUUID) return false
+        if (candidate is VillagerNobleEntity) return false
+
+        val mobThreat = candidate is Mob && (candidate.target == owner || candidate.target == this)
+        return if (aggressive) {
+            candidate is Enemy || mobThreat
+        } else {
+            mobThreat || candidate == lastHurtByMob || candidate == owner?.lastHurtByMob
+        }
+    }
+
+    private fun holdCurrentPosition(strict: Boolean) {
+        if (!hasHoldPos) {
+            holdPosX = blockX
+            holdPosY = blockY
+            holdPosZ = blockZ
+        }
+        val distanceSq = distanceToHoldPosition()
+        if (distanceSq > 4.0) {
+            navigation.moveTo(holdPosX + 0.5, holdPosY.toDouble(), holdPosZ + 0.5, followSpeed())
+        } else if (strict) {
+            navigation.stop()
+        }
+    }
+
+    private fun distanceToHoldPosition(): Double {
+        val dx = holdPosX + 0.5 - x
+        val dy = holdPosY.toDouble() - y
+        val dz = holdPosZ + 0.5 - z
+        return dx * dx + dy * dy + dz * dz
+    }
+
+    private fun teleportNear(owner: Player) {
+        snapTo(owner.x + random.nextDouble() * 2.0 - 1.0, owner.y, owner.z + random.nextDouble() * 2.0 - 1.0, yRot, xRot)
+        navigation.stop()
+    }
+
+    protected fun ensureSlotItem(slot: Int, stack: ItemStack) {
+        if (inventory.getItem(slot).isEmpty) {
+            inventory.setItem(slot, stack)
+        }
     }
 
     companion object {
@@ -202,6 +460,10 @@ abstract class AbstractRecruitEntity(
             SynchedEntityData.defineId(AbstractRecruitEntity::class.java, EntityDataSerializers.INT)
         val DATA_HUNGER: EntityDataAccessor<Int> =
             SynchedEntityData.defineId(AbstractRecruitEntity::class.java, EntityDataSerializers.INT)
+        val DATA_DEFENSIVE_MODE: EntityDataAccessor<Boolean> =
+            SynchedEntityData.defineId(AbstractRecruitEntity::class.java, EntityDataSerializers.BOOLEAN)
+        val DATA_RANGED_MODE: EntityDataAccessor<Boolean> =
+            SynchedEntityData.defineId(AbstractRecruitEntity::class.java, EntityDataSerializers.BOOLEAN)
         val DATA_HOLD_X: EntityDataAccessor<Int> =
             SynchedEntityData.defineId(AbstractRecruitEntity::class.java, EntityDataSerializers.INT)
         val DATA_HOLD_Y: EntityDataAccessor<Int> =

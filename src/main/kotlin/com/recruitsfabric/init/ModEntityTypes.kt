@@ -19,7 +19,7 @@ object ModEntityTypes {
     @JvmField val CROSSBOWMAN: EntityType<CrossBowmanEntity> = register("crossbowman", MobCategory.CREATURE, ::CrossBowmanEntity)
     @JvmField val HORSEMAN: EntityType<HorsemanEntity> = register("horseman", MobCategory.CREATURE, ::HorsemanEntity)
     @JvmField val NOMAD: EntityType<NomadEntity> = register("nomad", MobCategory.CREATURE, ::NomadEntity)
-    @JvmField val VILLAGER_NOBLE: EntityType<VillagerNobleEntity> = register("villager_noble", MobCategory.MISC, ::VillagerNobleEntity)
+    @JvmField val VILLAGER_NOBLE: EntityType<VillagerNobleEntity> = register("villager_noble", MobCategory.CREATURE, ::VillagerNobleEntity)
 
     private fun <T : net.minecraft.world.entity.Entity> register(
         name: String,
