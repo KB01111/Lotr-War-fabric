@@ -132,6 +132,7 @@ class VillagerNobleEntity(type: EntityType<out VillagerNobleEntity>, level: Leve
                 remaining -= toRemove
             }
             player.inventory.setChanged()
+            player.containerMenu.broadcastChanges()
         }
     }
 }

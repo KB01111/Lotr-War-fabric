@@ -179,6 +179,30 @@ public class RecruitGameTests {
         });
     }
 
+    @GameTest(maxTicks = 120)
+    public void holdPositionKeepsRecruitNearAssignedPostWhileTargeting(GameTestHelper helper) {
+        buildFloor(helper, 0, 20, 0, 6, 1);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Vec3 playerPos = helper.absoluteVec(new Vec3(2.5, 2.0, 2.5));
+        player.snapTo(playerPos.x, playerPos.y, playerPos.z, 0.0f, 0.0f);
+
+        AbstractRecruitEntity recruit = helper.spawn(ModEntityTypes.RECRUIT, new BlockPos(2, 2, 2));
+        var zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(14, 2, 2));
+        recruit.prepareForHire(player);
+        recruit.setFollowState(FollowState.HOLD_POSITION);
+        recruit.setHoldPosX(recruit.blockPosition().getX());
+        recruit.setHoldPosY(recruit.blockPosition().getY());
+        recruit.setHoldPosZ(recruit.blockPosition().getZ());
+        recruit.setTarget(zombie);
+
+        Vec3 holdCenter = Vec3.atBottomCenterOf(recruit.blockPosition());
+        helper.runAfterDelay(60, () -> {
+            double distanceSq = recruit.distanceToSqr(holdCenter.x, holdCenter.y, holdCenter.z);
+            helper.assertTrue(distanceSq <= 64.0, "Recruit should stay near its hold point while it has a target");
+            helper.succeed();
+        });
+    }
+
     @GameTest
     public void commandPayloadTogglesShieldAndRangedModes(GameTestHelper helper) {
         buildFloor(helper, 0, 6, 0, 6, 1);

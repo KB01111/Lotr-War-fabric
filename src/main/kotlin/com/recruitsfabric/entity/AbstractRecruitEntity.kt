@@ -303,6 +303,10 @@ abstract class AbstractRecruitEntity(
     private fun tickOwnerMovement() {
         val currentTarget = target
         if (currentTarget != null && currentTarget.isAlive) {
+            if (shouldReturnToHoldBoundary(currentTarget)) {
+                moveBackToHoldArea()
+                return
+            }
             val distanceSq = distanceToSqr(currentTarget)
             if (!canUseRangedCombat() || !rangedMode || distanceSq < 16.0) {
                 navigation.moveTo(currentTarget, followSpeed() + 0.15)
@@ -327,6 +331,28 @@ abstract class AbstractRecruitEntity(
             FollowState.HOLD_POSITION -> holdCurrentPosition(strict = true)
             FollowState.BACK_TO_POS -> holdCurrentPosition(strict = false)
             FollowState.WANDER -> { /* random stroll goal handles this */ }
+        }
+    }
+
+    private fun shouldReturnToHoldBoundary(currentTarget: LivingEntity): Boolean {
+        val maxDistanceSq = when (followState) {
+            FollowState.HOLD_POSITION -> 8.0 * 8.0
+            FollowState.BACK_TO_POS -> 12.0 * 12.0
+            else -> return false
+        }
+        if (!hasHoldPos) return false
+
+        val recruitDistanceSq = distanceToHoldPosition()
+        val targetDistanceSq = distanceSqToHoldPosition(currentTarget.x, currentTarget.y, currentTarget.z)
+        return recruitDistanceSq > maxDistanceSq || targetDistanceSq > maxDistanceSq
+    }
+
+    private fun moveBackToHoldArea() {
+        if (!hasHoldPos) return
+        if (distanceToHoldPosition() > 4.0) {
+            navigation.moveTo(holdPosX + 0.5, holdPosY.toDouble(), holdPosZ + 0.5, followSpeed())
+        } else {
+            navigation.stop()
         }
     }
 
@@ -430,9 +456,13 @@ abstract class AbstractRecruitEntity(
     }
 
     private fun distanceToHoldPosition(): Double {
-        val dx = holdPosX + 0.5 - x
-        val dy = holdPosY.toDouble() - y
-        val dz = holdPosZ + 0.5 - z
+        return distanceSqToHoldPosition(x, y, z)
+    }
+
+    private fun distanceSqToHoldPosition(xPos: Double, yPos: Double, zPos: Double): Double {
+        val dx = holdPosX + 0.5 - xPos
+        val dy = holdPosY.toDouble() - yPos
+        val dz = holdPosZ + 0.5 - zPos
         return dx * dx + dy * dy + dz * dz
     }
 
