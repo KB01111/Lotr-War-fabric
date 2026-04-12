@@ -4,6 +4,8 @@ import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier
 import net.minecraft.world.entity.ai.attributes.Attributes
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
 import net.minecraft.world.level.Level
 
 class RecruitShieldmanEntity(type: EntityType<out RecruitShieldmanEntity>, level: Level) : AbstractRecruitEntity(type, level) {
@@ -11,6 +13,16 @@ class RecruitShieldmanEntity(type: EntityType<out RecruitShieldmanEntity>, level
     override fun registerGoals() {
         super.registerGoals()
         goalSelector.addGoal(2, MeleeAttackGoal(this, 1.0, true))
+    }
+
+    override fun defaultDefensiveMode(): Boolean = true
+
+    override fun canUseShieldWall(): Boolean = true
+
+    override fun applyDefaultLoadout() {
+        ensureSlotItem(RecruitInventory.SLOT_MAINHAND, ItemStack(Items.IRON_SWORD))
+        ensureSlotItem(RecruitInventory.SLOT_OFFHAND, ItemStack(Items.SHIELD))
+        ensureSlotItem(RecruitInventory.SLOT_CHEST, ItemStack(Items.CHAINMAIL_CHESTPLATE))
     }
 
     companion object {

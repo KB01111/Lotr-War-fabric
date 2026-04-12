@@ -1,10 +1,10 @@
 # Recruits Fabric
 
-A Fabric Minecraft mod for **Minecraft 26.1.2** that adds commandable villager recruits with combat AI, formations, and group management. Inspired by the [Recruits Forge mod](https://github.com/talhanation/recruits) by talhanation, rebuilt from scratch as an efficient Fabric implementation.
+A Fabric Minecraft mod for **Minecraft 26.1.2** that adds commandable villager recruits with combat AI, recruit-table hiring, and squad controls. Inspired by the [Recruits Forge mod](https://github.com/talhanation/recruits) by talhanation, rebuilt from scratch as a focused Fabric implementation.
 
 ---
 
-## Features (Planned)
+## Playable Core
 
 ### Recruit Types
 | Entity | Role |
@@ -16,15 +16,13 @@ A Fabric Minecraft mod for **Minecraft 26.1.2** that adds commandable villager r
 | Horseman | Mounted melee cavalry |
 | Nomad | Mounted archer |
 
-### Core Systems
-- **Recruitment** — Hire recruits via Noble Villagers at recruit table blocks, paid with emeralds
-- **Combat AI** — Smart melee, ranged, shield blocking, eating/healing, flee from danger
-- **Command System** — Per-recruit inventory screen + group command screen with keyboard shortcut
+### Current Systems
+- **Recruitment Loop** — Hire recruits from Noble Villagers when they stand near the matching recruit table and the player pays emeralds
+- **Command System** — Shift-right-click a recruit for unit commands, or press `R` to command nearby owned recruits as a squad
 - **Aggro Modes** — Passive / Neutral / Aggressive / Raid
 - **Follow Modes** — Follow / Hold Position / Wander / Move to Position
-- **Mounted Combat** — Horseman and Nomad auto-mount/dismount horses
-- **Group Assignment** — Assign recruits to groups and issue group-wide commands
-- **Equipment** — Full armor + weapon inventory with auto-equip
+- **Combat Roles** — Melee, shield, bow, crossbow, and mounted recruits with default loadouts
+- **Equipment & Persistence** — Per-recruit inventory, synced combat state, and save/load support
 
 ### Future Phases
 - Formations (Line, Square, Circle, Wedge)
@@ -61,6 +59,8 @@ cd Lotr-War-fabric
 ./gradlew build
 ```
 
+The wrapper and Gradle toolchain are pinned for **Java 25**. If you have multiple JDKs installed, make sure a JDK 25 install is available.
+
 ### Run in Development
 ```bash
 # Launch Minecraft client with the mod
@@ -89,14 +89,13 @@ src/
 │   │   ├── network/               # Network payloads
 │   │   ├── inventory/             # Container menus
 │   │   ├── block/                 # Block classes
-│   │   ├── event/                 # Event handlers
-│   │   └── config/                # JSON config system
+│   │   └── command/               # Player command registration
 │   └── resources/
 │       └── assets/recruitsfabric/ # Textures, lang files, models
 └── client/                        # Client-only code
     ├── kotlin/com/recruitsfabric/client/
     │   ├── RecruitsFabricClient.kt # Client entrypoint
-    │   ├── gui/                    # Screen classes
+    │   ├── screen/                 # Screen classes
     │   ├── render/                 # Entity renderers
     │   └── model/                  # Model layer registration
     └── resources/
@@ -104,25 +103,18 @@ src/
 
 ---
 
-## Implementation Plan
+## Current Priorities
 
-**Phase 1:** Project skeleton + entity/block/item registration  
-**Phase 2:** Entity synched data, inventory, NBT persistence  
-**Phase 3:** Core AI goals (combat, follow, hold position, eat, shield)  
-**Phase 4:** Mounted units (Horseman, Nomad)  
-**Phase 5:** Networking + player interaction  
-**Phase 6:** GUI screens and container menus  
-**Phase 7:** Recruitment system + Noble Villager  
-**Phase 8:** Client rendering  
-**Phase 9:** JSON configuration system  
-**Phase 10:** Basic group assignment  
+- Stabilize the playable recruitment, command, and combat loop
+- Broaden game tests around noble hiring, movement commands, and mounted behavior
+- Polish assets and balance before tackling formations and diplomacy systems
 
 ---
 
 ## Design Decisions
 
 - **Flat entity hierarchy** — Two-level inheritance vs. the original's four levels
-- **Consolidated networking** — 6 payload types with action enums instead of 105 individual message classes
+- **Consolidated networking** — one client-to-server command payload plus one server-to-client screen payload instead of per-action packet sprawl
 - **Kotlin primary** — Entrypoints and game logic in Kotlin; mixins in Java
 - **No external corelib dependency** — Vanilla `AbstractContainerMenu` instead of third-party inventory helpers
 - **Vanilla `PathfinderMob`** — Async pathfinding deferred as a later performance optimization

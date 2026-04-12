@@ -34,12 +34,29 @@ class NomadEntity(type: EntityType<out NomadEntity>, level: Level) :
         goalSelector.addGoal(3, MeleeAttackGoal(this, 1.1, true))
     }
 
+    override fun defaultRangedMode(): Boolean = true
+
+    override fun canUseRangedCombat(): Boolean = true
+
+    override fun prefersMountedCombat(): Boolean = true
+
+    override fun followSpeed(): Double = 1.22
+
+    override fun rangedAttackInterval(): Int = 24
+
+    override fun rangedAttackRange(): Double = 18.0
+
+    override fun applyDefaultLoadout() {
+        ensureSlotItem(RecruitInventory.SLOT_MAINHAND, ItemStack(Items.BOW))
+        ensureSlotItem(RecruitInventory.SLOT_CHEST, ItemStack(Items.LEATHER_CHESTPLATE))
+    }
+
     override fun performRangedAttack(target: LivingEntity, distanceFactor: Float) {
         val level = level()
         if (level.isClientSide || !RecruitBehaviorRules.shouldUseRangedAttack(rangedMode, isHolding(Items.BOW))) return
         val hand = ProjectileUtil.getWeaponHoldingHand(this, Items.BOW)
         val bow = getItemInHand(hand)
-        val arrow = ProjectileUtil.getMobArrow(this, bow, distanceFactor, ItemStack.EMPTY)
+        val arrow = ProjectileUtil.getMobArrow(this, bow, distanceFactor, ItemStack(Items.ARROW))
         val dx = target.x - x
         val dy = target.eyeY - (y + eyeHeight)
         val dz = target.z - z

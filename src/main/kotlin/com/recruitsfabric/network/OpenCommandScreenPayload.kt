@@ -13,7 +13,9 @@ import net.minecraft.resources.Identifier
 data class OpenCommandScreenPayload(
     val entityId: Int,
     val aggroStateId: Int,
-    val followStateId: Int
+    val followStateId: Int,
+    val defensiveMode: Boolean,
+    val rangedMode: Boolean
 ) : CustomPacketPayload {
 
     override fun type() = TYPE
@@ -27,6 +29,8 @@ data class OpenCommandScreenPayload(
                 ByteBufCodecs.INT, OpenCommandScreenPayload::entityId,
                 ByteBufCodecs.INT, OpenCommandScreenPayload::aggroStateId,
                 ByteBufCodecs.INT, OpenCommandScreenPayload::followStateId,
+                ByteBufCodecs.BOOL, OpenCommandScreenPayload::defensiveMode,
+                ByteBufCodecs.BOOL, OpenCommandScreenPayload::rangedMode,
                 ::OpenCommandScreenPayload
             )
     }

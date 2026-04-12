@@ -11,9 +11,9 @@ object ClientNetworking {
         entityId: Int,
         action: CommandAction,
         value: Int,
-        posX: Int = 0,
-        posY: Int = 0,
-        posZ: Int = 0
+        posX: Int = Int.MIN_VALUE,
+        posY: Int = Int.MIN_VALUE,
+        posZ: Int = Int.MIN_VALUE
     ) {
         ClientPlayNetworking.send(RecruitCommandPayload(action, entityId, value, posX, posY, posZ))
     }

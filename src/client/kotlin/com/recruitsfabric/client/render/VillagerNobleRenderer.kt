@@ -1,5 +1,6 @@
 package com.recruitsfabric.client.render
 
+import com.recruitsfabric.RecruitsFabric.MOD_ID
 import com.recruitsfabric.client.model.ModEntityModelLayers
 import com.recruitsfabric.entity.VillagerNobleEntity
 import net.minecraft.client.model.HumanoidModel
@@ -17,5 +18,5 @@ class VillagerNobleRenderer(context: EntityRendererProvider.Context) :
     override fun createRenderState(): VillagerNobleRenderState = VillagerNobleRenderState()
 
     override fun getTextureLocation(state: VillagerNobleRenderState): Identifier =
-        RenderTextures.FALLBACK_VILLAGER_TEXTURE
+        Identifier.fromNamespaceAndPath(MOD_ID, "textures/entity/recruit/noble.png")
 }
