@@ -349,8 +349,8 @@ abstract class AbstractRecruitEntity(
 
     private fun shouldReturnToHoldBoundary(currentTarget: LivingEntity): Boolean {
         val maxDistanceSq = when (followState) {
-            FollowState.HOLD_POSITION -> 8.0 * 8.0
-            FollowState.BACK_TO_POS -> 12.0 * 12.0
+            FollowState.HOLD_POSITION -> HOLD_POSITION_TETHER_SQ
+            FollowState.BACK_TO_POS -> BACK_TO_POS_TETHER_SQ
             else -> return false
         }
         if (!hasHoldPos) return false
@@ -496,6 +496,12 @@ abstract class AbstractRecruitEntity(
 
     companion object {
         const val MAX_HUNGER = 200
+
+        /** Maximum squared distance (in blocks) from hold position before HOLD_POSITION recruits return to post. */
+        private const val HOLD_POSITION_TETHER_SQ = 8.0 * 8.0
+
+        /** Maximum squared distance (in blocks) from hold position before BACK_TO_POS recruits return to post. */
+        private const val BACK_TO_POS_TETHER_SQ = 12.0 * 12.0
 
         val DATA_AGGRO_STATE: EntityDataAccessor<Int> =
             SynchedEntityData.defineId(AbstractRecruitEntity::class.java, EntityDataSerializers.INT)

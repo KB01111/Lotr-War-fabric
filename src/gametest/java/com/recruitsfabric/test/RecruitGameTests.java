@@ -121,7 +121,7 @@ public class RecruitGameTests {
 
     @GameTest
     public void groupAggroCommandOnlyAffectsOwnedRecruits(GameTestHelper helper) {
-        buildFloor(helper, 0, 40, 0, 6, 1);
+        buildFloor(helper, 0, 37, 0, 6, 1);
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         Vec3 playerPos = helper.absoluteVec(new Vec3(3.5, 2.0, 3.5));
         player.snapTo(playerPos.x, playerPos.y, playerPos.z, 0.0f, 0.0f);
@@ -129,7 +129,7 @@ public class RecruitGameTests {
         AbstractRecruitEntity first = helper.spawn(ModEntityTypes.RECRUIT, new BlockPos(1, 2, 1));
         AbstractRecruitEntity second = helper.spawn(ModEntityTypes.BOWMAN, new BlockPos(2, 2, 1));
         AbstractRecruitEntity outsider = helper.spawn(ModEntityTypes.RECRUIT_SHIELDMAN, new BlockPos(3, 2, 1));
-        AbstractRecruitEntity distantOwned = helper.spawn(ModEntityTypes.CROSSBOWMAN, new BlockPos(40, 2, 1));
+        AbstractRecruitEntity distantOwned = helper.spawn(ModEntityTypes.CROSSBOWMAN, new BlockPos(36, 2, 1));
         first.prepareForHire(player);
         second.prepareForHire(player);
         outsider.setOwnerUUID(UUID.randomUUID());
