@@ -446,7 +446,7 @@ abstract class AbstractRecruitEntity(
         if (candidate is AbstractRecruitEntity && candidate.ownerUUID == ownerUUID) return false
         if (candidate is VillagerNobleEntity) return false
 
-        val mobThreat = candidate is Mob && (candidate.target == owner || candidate.target == this)
+        val mobThreat = candidate is Mob && (candidate.target == this || (owner != null && candidate.target == owner))
         return if (aggressive) {
             candidate is Enemy || mobThreat
         } else {
