@@ -191,10 +191,10 @@ public class RecruitGameTests {
         AbstractRecruitEntity recruit = helper.spawn(ModEntityTypes.RECRUIT, new BlockPos(2, 2, 2));
         var zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(14, 2, 2));
         recruit.prepareForHire(player);
-        recruit.setFollowState(FollowState.HOLD_POSITION);
-        recruit.setHoldPosX(recruit.blockPosition().getX());
-        recruit.setHoldPosY(recruit.blockPosition().getY());
-        recruit.setHoldPosZ(recruit.blockPosition().getZ());
+        ModPayloads.INSTANCE.handleCommand(
+            player,
+            new RecruitCommandPayload(CommandAction.SET_HOLD_POS, recruit.getId(), 0, recruit.blockPosition().getX(), recruit.blockPosition().getY(), recruit.blockPosition().getZ())
+        );
         recruit.setTarget(zombie);
 
         Vec3 holdCenter = Vec3.atBottomCenterOf(recruit.blockPosition());
