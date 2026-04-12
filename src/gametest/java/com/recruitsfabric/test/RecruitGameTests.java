@@ -217,6 +217,13 @@ public class RecruitGameTests {
         shieldman.prepareForHire(player);
         bowman.prepareForHire(player);
 
+        // Enable modes first to ensure a state transition
+        ModPayloads.INSTANCE.handleCommand(player, new RecruitCommandPayload(CommandAction.SET_SHIELD, shieldman.getId(), 0, 0, 0, 0));
+        ModPayloads.INSTANCE.handleCommand(player, new RecruitCommandPayload(CommandAction.SET_RANGED, bowman.getId(), 0, 0, 0, 0));
+        helper.assertTrue(shieldman.getDefensiveMode(), "Shield toggle should enable defensive stance");
+        helper.assertTrue(bowman.getRangedMode(), "Ranged toggle should enable ranged combat");
+
+        // Toggle again to disable
         ModPayloads.INSTANCE.handleCommand(player, new RecruitCommandPayload(CommandAction.SET_SHIELD, shieldman.getId(), 0, 0, 0, 0));
         ModPayloads.INSTANCE.handleCommand(player, new RecruitCommandPayload(CommandAction.SET_RANGED, bowman.getId(), 0, 0, 0, 0));
 

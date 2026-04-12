@@ -383,7 +383,7 @@ abstract class AbstractRecruitEntity(
         if (!shouldMount) return
 
         val horse = level().getEntitiesOfClass(AbstractHorse::class.java, boundingBox.inflate(6.0)) {
-            it.isAlive && it.passengers.isEmpty()
+            it.isAlive && it.passengers.isEmpty() && it.isTamed
         }.minByOrNull { distanceToSqr(it) } ?: return
 
         startRiding(horse)
