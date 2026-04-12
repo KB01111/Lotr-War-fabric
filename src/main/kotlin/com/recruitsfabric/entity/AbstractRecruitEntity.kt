@@ -442,7 +442,7 @@ abstract class AbstractRecruitEntity(
 
     private fun isTargetCandidate(candidate: LivingEntity?, owner: Player?, aggressive: Boolean): Boolean {
         if (candidate == null || !candidate.isAlive || candidate == this) return false
-        if (candidate is Player && (candidate == owner || candidate.isCreative || candidate.isSpectator)) return false
+        if (isExcludedPlayer(candidate, owner)) return false
         if (candidate is AbstractRecruitEntity && candidate.ownerUUID == ownerUUID) return false
         if (candidate is VillagerNobleEntity) return false
 
@@ -452,6 +452,10 @@ abstract class AbstractRecruitEntity(
         } else {
             mobThreat || candidate == lastHurtByMob || candidate == owner?.lastHurtByMob
         }
+    }
+
+    private fun isExcludedPlayer(candidate: LivingEntity, owner: Player?): Boolean {
+        return candidate is Player && (candidate == owner || candidate.isCreative || candidate.isSpectator)
     }
 
     private fun holdCurrentPosition(strict: Boolean) {

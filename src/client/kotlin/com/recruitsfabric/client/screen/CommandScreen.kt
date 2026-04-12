@@ -69,15 +69,19 @@ class CommandScreen(
         // ── Utility row ──────────────────────────────────────────────────────
         val utilY = aggroY + (buttonH + padding) * 2
 
-        addRenderableWidget(btn(toggleKey("recruitsfabric.command.shield", shieldEnabled)) {
+        val shieldButton = btn(toggleKey("recruitsfabric.command.shield", shieldEnabled)) {
             shieldEnabled = !shieldEnabled
             ClientNetworking.sendCommand(entityId, CommandAction.SET_SHIELD, if (shieldEnabled) 1 else 0)
-        }.bounds(cx - buttonW * 2 - padding, utilY, buttonW, buttonH).build())
+            rebuildWidgets()
+        }.bounds(cx - buttonW * 2 - padding, utilY, buttonW, buttonH).build()
+        addRenderableWidget(shieldButton)
 
-        addRenderableWidget(btn(toggleKey("recruitsfabric.command.ranged", rangedEnabled)) {
+        val rangedButton = btn(toggleKey("recruitsfabric.command.ranged", rangedEnabled)) {
             rangedEnabled = !rangedEnabled
             ClientNetworking.sendCommand(entityId, CommandAction.SET_RANGED, if (rangedEnabled) 1 else 0)
-        }.bounds(cx - buttonW - padding / 2, utilY, buttonW, buttonH).build())
+            rebuildWidgets()
+        }.bounds(cx - buttonW - padding / 2, utilY, buttonW, buttonH).build()
+        addRenderableWidget(rangedButton)
 
         addRenderableWidget(btn("recruitsfabric.command.mount") {
             ClientNetworking.sendCommand(entityId, CommandAction.MOUNT, 1)

@@ -21,12 +21,19 @@ class RecruitTableBlock(
         fun findNearest(level: Level, origin: BlockPos, radius: Int): Pair<BlockPos, RecruitTableType>? {
             val min = origin.offset(-radius, -1, -radius)
             val max = origin.offset(radius, 1, radius)
-            return BlockPos.betweenClosed(min, max)
-                .mapNotNull { pos ->
-                    val block = level.getBlockState(pos).block as? RecruitTableBlock ?: return@mapNotNull null
-                    pos.immutable() to block.tableType
+            var bestPos: BlockPos? = null
+            var bestType: RecruitTableType? = null
+            var bestDist = Double.MAX_VALUE
+            for (pos in BlockPos.betweenClosed(min, max)) {
+                val block = level.getBlockState(pos).block as? RecruitTableBlock ?: continue
+                val dist = pos.distSqr(origin)
+                if (dist < bestDist) {
+                    bestPos = pos.immutable()
+                    bestType = block.tableType
+                    bestDist = dist
                 }
-                .minByOrNull { (pos, _) -> pos.distSqr(origin) }
+            }
+            return if (bestPos != null && bestType != null) bestPos to bestType else null
         }
     }
 }

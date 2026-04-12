@@ -35,8 +35,9 @@ class RecruitRenderer(context: EntityRendererProvider.Context) :
             ModEntityTypes.NOMAD -> "textures/entity/recruit/nomad.png"
             else -> "textures/entity/recruit/recruit.png"
         }
+        state.textureIdentifier = Identifier.fromNamespaceAndPath(MOD_ID, state.texturePath)
     }
 
     override fun getTextureLocation(state: RecruitRenderState): Identifier =
-        Identifier.fromNamespaceAndPath(MOD_ID, state.texturePath)
+        state.textureIdentifier
 }

@@ -87,9 +87,9 @@ object ModPayloads {
                 recruit.followState = FollowState.HOLD_POSITION
             }
             CommandAction.SET_MOVE_POS  -> {
-                recruit.holdPosX = if (payload.posX == 0) player.blockX else payload.posX
-                recruit.holdPosY = if (payload.posY == 0) player.blockY else payload.posY
-                recruit.holdPosZ = if (payload.posZ == 0) player.blockZ else payload.posZ
+                recruit.holdPosX = if (payload.posX == Int.MIN_VALUE) player.blockX else payload.posX
+                recruit.holdPosY = if (payload.posY == Int.MIN_VALUE) player.blockY else payload.posY
+                recruit.holdPosZ = if (payload.posZ == Int.MIN_VALUE) player.blockZ else payload.posZ
                 recruit.followState = FollowState.BACK_TO_POS
             }
             CommandAction.MOUNT         -> mountNearestHorse(recruit)

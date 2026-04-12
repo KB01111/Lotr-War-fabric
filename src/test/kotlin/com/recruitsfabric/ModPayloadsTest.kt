@@ -22,7 +22,7 @@ class ModPayloadsTest {
 
     @Test
     fun `playable core command actions are explicitly implemented`() {
-        val implemented = setOf(
+        val expected = setOf(
             CommandAction.SET_AGGRO,
             CommandAction.SET_FOLLOW,
             CommandAction.SET_SHIELD,
@@ -35,9 +35,9 @@ class ModPayloadsTest {
             CommandAction.SET_RANGED
         )
 
-        implemented.forEach { action ->
-            assertTrue(ModPayloads.isImplementedAction(action), "Expected $action to be implemented")
-        }
+        val actual = CommandAction.values().filter { ModPayloads.isImplementedAction(it) }.toSet()
+
+        assertTrue(actual == expected, "Expected implemented actions to match exactly. Expected: $expected, Actual: $actual")
     }
 
     @Test

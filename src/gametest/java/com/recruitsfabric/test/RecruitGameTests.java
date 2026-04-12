@@ -108,11 +108,13 @@ public class RecruitGameTests {
         player.snapTo(playerPos.x, playerPos.y, playerPos.z, 180.0f, 0.0f);
         player.getInventory().setItem(0, new ItemStack(Items.EMERALD, 12));
 
+        int emeraldsBefore = countEmeralds(player);
         AbstractRecruitEntity recruit = noble.hireRecruit(player);
 
         helper.runAfterDelay(2, () -> {
             helper.assertTrue(recruit != null, "Noble should spawn a recruit when a valid table is nearby");
             helper.assertTrue(player.getUUID().equals(recruit.getOwnerUUID()), "Purchased recruit should belong to the buyer");
+            helper.assertTrue(countEmeralds(player) < emeraldsBefore, "Emeralds should be deducted after hiring");
             helper.succeed();
         });
     }

@@ -27,7 +27,7 @@ enum class RecruitTableType(
     }
 
     fun createRecruit(level: Level): AbstractRecruitEntity? =
-        entityType().create(level, EntitySpawnReason.MOB_SUMMONED) as? AbstractRecruitEntity
+        entityType().create(level, EntitySpawnReason.MOB_SUMMONED)
 
     val blockTranslationKey: String
         get() = "block.recruitsfabric.$blockPath"

@@ -92,19 +92,17 @@ APP_HOME=$( cd -P "${APP_HOME:-./}" > /dev/null && printf '%s\n' "$PWD" ) || exi
 MAX_FD=maximum
 
 # Prefer a detected JDK 25 installation so Loom does not inherit an older JAVA_HOME.
-if [ -z "$JAVA_HOME" ] || [ ! -x "$JAVA_HOME/bin/java" ]; then
-    for candidate in \
-        "/usr/lib/jvm/temurin-25-jdk" \
-        "/usr/lib/jvm/java-25-openjdk" \
-        "/Library/Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home"
-    do
-        if [ -x "$candidate/bin/java" ]; then
-            JAVA_HOME=$candidate
-            export JAVA_HOME
-            break
-        fi
-    done
-fi
+for candidate in \
+    "/usr/lib/jvm/temurin-25-jdk" \
+    "/usr/lib/jvm/java-25-openjdk" \
+    "/Library/Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home"
+do
+    if [ -x "$candidate/bin/java" ]; then
+        JAVA_HOME=$candidate
+        export JAVA_HOME
+        break
+    fi
+done
 
 warn () {
     echo "$*"
